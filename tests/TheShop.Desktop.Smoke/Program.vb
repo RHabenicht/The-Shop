@@ -13,6 +13,7 @@ Module Program
         Application.SetCompatibleTextRenderingDefault(False)
 
         StartupSplashChecks.Run()
+        CatalogEditorChecks.Run()
 
         Dim folder = Directory.CreateTempSubdirectory("the-shop-smoke-")
         Try

@@ -86,7 +86,7 @@ Public NotInheritable Class DesignTotals
     Public Property DesignPointCostNuyen As Decimal
     Public Property DirectCostNuyen As Decimal
     Public Property BaseCostNuyen As Decimal
-    Public Property StreetCostNuyen As Decimal
+    Public Property StreetCostNuyen As Decimal?
     Public Property CargoRemaining As Decimal
     Public Property LoadRemainingKg As Decimal
 End Class

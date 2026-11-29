@@ -1,6 +1,14 @@
 Imports System.Text.Json.Serialization
 
 Public NotInheritable Class VehiclePayloadItem
+    <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+    Public Property CatalogId As String
+    Public Property CatalogRating As Integer = 1
+    <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+    Public Property CatalogVariant As String
+    Public Property Active As Boolean
+    <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+    Public Property StreetIndexOverride As Decimal?
     Public Property Name As String
     Public Property Quantity As Integer = 1
     Public Property UnitWeightKg As Decimal
@@ -42,7 +50,8 @@ Public Module VehiclePayload
         Dim usedStorage As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
         Dim used As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
         If design.Payload IsNot Nothing Then
-            For Each item In design.Payload
+            For Each sourceItem In design.Payload
+                Dim item = EquipmentCatalog.Resolve(sourceItem)
                 If item Is Nothing OrElse String.IsNullOrWhiteSpace(item.Name) OrElse item.Quantity < 1 OrElse item.UnitWeightKg < 0D OrElse item.UnitCostNuyen < 0D OrElse item.UnitCargoCf < 0D Then Throw New ArgumentException("Payload requires a name, positive count and nonnegative weight, price and cargo.")
                 Dim storedInTurret = False
                 Dim mountId = If(item.MountId, "").ToLowerInvariant()

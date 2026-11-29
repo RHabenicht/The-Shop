@@ -104,6 +104,11 @@ Public NotInheritable Class DesignForm
         AddAction(actions, "Catalog mods…", AddressOf EditModifications)
         AddAction(actions, "Auxiliary engine…", AddressOf EditAuxiliaryEngine)
         AddAction(actions, "Payload / equipment…", AddressOf EditPayload)
+        AddAction(actions, "Vehicle catalog…", Sub(sender, e)
+            Using dialog As New PublishedVehicleDialog()
+                dialog.ShowDialog(Me)
+            End Using
+        End Sub)
         AddAction(actions, "Retrofit quote…", AddressOf ShowRetrofitQuote)
         AddAction(actions, "Installed retrofits…", AddressOf EditInstalledRetrofits)
         AddAction(actions, "Open design…", AddressOf OpenDesign)
@@ -257,7 +262,8 @@ Public NotInheritable Class DesignForm
 
     Private Sub ShowTotals(result As StockDesignResult)
         Dim totalsValue = result.Totals
-        totals.Text = $"{totalsValue.DesignPoints:N} Design Points    Base ¥{totalsValue.BaseCostNuyen:N}    Street ¥{totalsValue.StreetCostNuyen:N}" &
+        totals.Text = $"{totalsValue.DesignPoints:N} Design Points    Base ¥{totalsValue.BaseCostNuyen:N}    " &
+            If(totalsValue.StreetCostNuyen.HasValue, $"Street ¥{totalsValue.StreetCostNuyen:N}", "Street price pending GM review (unlisted equipment Street Index)") &
             Environment.NewLine & $"Street Index {result.EffectiveStreetIndex}    Remaining cargo {totalsValue.CargoRemaining:0.##} CF    Remaining load {totalsValue.LoadRemainingKg:0.##} kg"
         If result.UpgradedRatings?.AdditionalFuelCapacity.HasValue Then totals.Text &= Environment.NewLine & $"Additional fuel storage {result.UpgradedRatings.AdditionalFuelCapacity} {result.UpgradedRatings.AdditionalFuelUnit}; original tank units retained."
         If result.ModifiedRatings?.PersonalArmor.HasValue Then totals.Text &= Environment.NewLine & $"Personal ballistic armor {result.ModifiedRatings.PersonalArmor}"

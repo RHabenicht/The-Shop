@@ -100,9 +100,14 @@ Public NotInheritable Class StockDesign
         Dim modifiedRatings As ModifiedRatings = Nothing
         Dim modifications = ModificationCatalog.Apply(designSelections, chassis, powerPlant, design, ratings, modifiedRatings)
         Dim totals = design.Calculate()
+        Dim equipmentList = EquipmentCatalog.ListCost(Payload)
+        Dim equipmentStreet = EquipmentCatalog.StreetCost(Payload)
+        totals.StreetCostNuyen = (totals.BaseCostNuyen - equipmentList) * design.StreetIndex + equipmentStreet
         Dim originalCargo = totals.CargoRemaining + payloadAdditions.Take(If(Payload?.Count, 0)).Sum(Function(item) item.CargoConsumed)
         Dim retrofits = RetrofitCatalog.Apply(retrofitSelections, designSelections, chassis, powerPlant, ratings, totals, validationCargo, validationLoad, modifiedRatings,
                                               design.StreetIndex, If(EffectiveClass().HasValue, VehicleAvailability.Calculate(EffectiveClass().Value, totals.BaseCostNuyen), Nothing), originalCargo, priorAdditions)
+        EquipmentCatalog.ValidateActive(Payload, chassis, powerPlant, StockCatalog.FactoryMountSelections(chassis).
+            Concat(RetrofitCatalog.CombinedSelections(designSelections, retrofitSelections)).ToArray(), modifiedRatings)
         Dim externalCargo = If(retrofits?.Sum(Function(item) item.Quote.ExternalCargoCapacity), 0D)
         Dim resolvedClass = EffectiveClass()
         Dim availability = If(resolvedClass.HasValue, VehicleAvailability.Calculate(resolvedClass.Value, totals.BaseCostNuyen), Nothing)

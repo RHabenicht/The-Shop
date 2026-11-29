@@ -5,9 +5,11 @@ Imports System.Text.Json.Serialization
 Module Program
     Function Main(args As String()) As Integer
         Dim listCatalog = args.Length = 1 AndAlso args(0) = "--catalog"
+        Dim listEquipment = args.Length = 1 AndAlso args(0) = "--equipment"
+        Dim listVehicles = args.Length = 1 AndAlso args(0) = "--vehicles"
         Dim stockDesign = args.Length = 2 AndAlso args(0) = "--stock"
         If args.Length <> 1 AndAlso Not stockDesign Then
-            Console.Error.WriteLine("Usage: TheShop.Design <vehicle.json> | --catalog | --stock <vehicle.json>")
+            Console.Error.WriteLine("Usage: TheShop.Design <vehicle.json> | --catalog | --equipment | --vehicles | --stock <vehicle.json>")
             Return 2
         End If
 
@@ -21,6 +23,14 @@ Module Program
                 Return 0
             End If
 
+            If listEquipment Then
+                Console.WriteLine(JsonSerializer.Serialize(EquipmentCatalog.Rules, options))
+                Return 0
+            End If
+            If listVehicles Then
+                Console.WriteLine(JsonSerializer.Serialize(PublishedVehicleCatalog.Vehicles, options))
+                Return 0
+            End If
             If stockDesign Then
                 Dim stock = JsonSerializer.Deserialize(Of StockDesign)(File.ReadAllText(args(1)), options)
                 If stock Is Nothing Then

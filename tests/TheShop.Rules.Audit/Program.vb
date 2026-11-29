@@ -12,6 +12,7 @@ Module Program
         Dim folder = Path.Combine(Path.GetTempPath(), "shop-rules-audit-" & Guid.NewGuid().ToString("N"))
         Directory.CreateDirectory(folder)
         Try
+            CatalogSourceChecks.Run(catalog, AddressOf Test)
             Test("legacy conversion and save/export", Sub() LegacyConversionChecks.Run(folder, catalog))
             Test("off-road speed and economy, p.129–130", Sub()
                 Dim d = Van(("off-road-suspension", 2), ("off-road-tires", 4))

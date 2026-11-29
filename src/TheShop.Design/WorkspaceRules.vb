@@ -25,9 +25,9 @@ Public Module WorkspaceRules
             Case "Weapons"
                 cargo=512D*count : mass=250D*count
             Case "Enchanting magic"
-                cargo=500D+64D*count : mass=250D*count
+                cargo=500D + 64D*count : mass=250D*count
             Case "Ritual conjuring / sorcery"
-                cargo=500D+64D*count : mass=100D*count
+                cargo=500D + 64D*count : mass=100D*count
             Case "Medical clinic — patients"
                 cargo=64D*count : mass=150D*count
             Case "Medical clinic — medtechs"

@@ -37,6 +37,28 @@ Public Module CatalogEditorChecks
             Check(Not Find(Of Button)(dialog,"exportPublishedVehicle").Enabled,"Empty search disables export")
             dialog.Close()
         End Using
+        Dim current As New List(Of WorkspaceAllocation) From {New WorkspaceAllocation With {.Kind="Weapons",.Count=2}}
+        Dim validated As Boolean
+        Using dialog As New WorkspaceDialog(current,Sub(items)
+            Check(items.Single().Count=3,"Edited workspace reaches validation")
+            validated=True
+        End Sub)
+            dialog.Show() : Application.DoEvents()
+            Dim grid=Find(Of DataGridView)(dialog,"workspaceGrid")
+            grid.Rows(0).Cells("Count").Value=3
+            grid.EndEdit() : Application.DoEvents()
+            Check(current.Single().Count=2,"Canceled workspace edits cannot mutate the design")
+            Find(Of Button)(dialog,"applyWorkspaces").PerformClick()
+            Application.DoEvents()
+            Check(validated AndAlso dialog.DialogResult=DialogResult.OK AndAlso dialog.Selection.Single().Count=3,"Apply workspace allocation")
+            dialog.Close()
+        End Using
+        Using dialog As New WorkspaceDialog(New List(Of WorkspaceAllocation) From {New WorkspaceAllocation With {.Count=0}})
+            dialog.Show() : Application.DoEvents()
+            Find(Of Button)(dialog,"applyWorkspaces").PerformClick() : Application.DoEvents()
+            Check(dialog.DialogResult<>DialogResult.OK AndAlso Find(Of Label)(dialog,"workspaceValidation").Text.Length>0,"Invalid workspace stays open")
+            dialog.Close()
+        End Using
         Using dialog As New PayloadDialog(New List(Of VehiclePayloadItem) From {EquipmentCatalog.CreatePayload("harpoons")},Nothing)
             dialog.Show() : Application.DoEvents()
             Check(Find(Of Button)(dialog,"browseEquipmentCatalog").Enabled,"Catalog reachable from payload editor")

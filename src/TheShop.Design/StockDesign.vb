@@ -35,6 +35,8 @@ Public NotInheritable Class StockDesign
     Public Property Payload As List(Of VehiclePayloadItem)
     <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
     Public Property EquipmentSettings As List(Of EquipmentSetting)
+    <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+    Public Property Workspaces As List(Of WorkspaceAllocation)
 
     Public Function Calculate(catalog As IReadOnlyList(Of StockChassis)) As StockDesignResult
         If Additions Is Nothing Then Throw New ArgumentException("Additions must be an array.")
@@ -74,7 +76,7 @@ Public NotInheritable Class StockDesign
             .LoadCapacityKg = load,
             .StreetIndex = If(StreetIndex, BookStreetIndex()),
             .MarkupAdjustment = MarkupAdjustment,
-            .Additions = If(Additions, New List(Of DesignAddition)).Concat(payloadAdditions).ToList()
+            .Additions = If(Additions, New List(Of DesignAddition)).Concat(payloadAdditions).Concat(WorkspaceRules.Additions(Workspaces)).ToList()
         }
         If auxiliary IsNot Nothing Then
             Dim size = CDec(If(chassis.Hull, chassis.Body).GetValueOrDefault())

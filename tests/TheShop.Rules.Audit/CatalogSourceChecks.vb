@@ -129,6 +129,71 @@ Public Module CatalogSourceChecks
                 Check(ModificationCatalog.IsCompatible(ModificationCatalog.Rules.Single(Function(r) r.Id=id),c,p),"Hidden Hull fitting: " & id)
             Next
         End Sub)
+        ' Independent workspace fixtures from pp. 119–120, including Body-table maxima on p. 62.
+        Dim workspaceSamples = {
+            "Computer / electronics|2|1|216|400", "Weapons|2|1|1024|500",
+            "Enchanting magic|2|1|628|500", "Ritual conjuring / sorcery|2|1|628|200",
+            "Medical clinic — patients|2|1|128|300", "Medical clinic — medtechs|2|1|192|300",
+            "Ambulance — patients|2|1|72|200", "Ambulance — medtechs|2|1|96|200",
+            "Miscellaneous|2|1|800|400", "Body 0 vehicles|2|0|324|400",
+            "Ground / water vehicles|1|2|360|300", "Fixed-wing aircraft|1|3|3375|750",
+            "Other aircraft|1|4|4096|2500"}
+        For Each sample In workspaceSamples
+            Dim fields=sample.Split("|"c)
+            test("Printed workspace allocation: " & fields(0), Sub()
+                Dim w As New WorkspaceAllocation With {.Kind=fields(0),.Count=Integer.Parse(fields(1)),.Body=Integer.Parse(fields(2))}
+                Dim q=WorkspaceRules.Quote(w)
+                Check(q.CargoConsumed=Number(fields(3)) AndAlso q.LoadConsumedKg=Number(fields(4)),sample)
+            End Sub)
+        Next
+        test("Workspace occupant sizes preserve actual vehicle and object mass", Sub()
+            Dim w As New WorkspaceAllocation With {.Kind="Computer / electronics",.Occupants="Dwarf only"}
+            Check(WorkspaceRules.Quote(w).CargoConsumed=54D AndAlso WorkspaceRules.Quote(w).LoadConsumedKg=100D,"Dwarf workspace")
+            w.Occupants="Troll"
+            Check(WorkspaceRules.Quote(w).CargoConsumed=162D AndAlso WorkspaceRules.Quote(w).LoadConsumedKg=300D,"Troll workspace")
+            w.Kind="Ground / water vehicles" : w.Body=2
+            Check(WorkspaceRules.Quote(w).CargoConsumed=540D AndAlso WorkspaceRules.Quote(w).LoadConsumedKg=300D,"Vehicle mass is physical mass")
+            w.Kind="Miscellaneous" : w.ObjectWeightKg=75D
+            Check(WorkspaceRules.Quote(w).CargoConsumed=1200D AndAlso WorkspaceRules.Quote(w).LoadConsumedKg=375D,"Actual object mass")
+            w.Kind="Other aircraft" : w.Body=10 : w.Occupants="Standard"
+            Check(WorkspaceRules.Quote(w).LoadConsumedKg=100000D,"Body 10 maximum weight")
+            Reject(Sub() WorkspaceRules.Quote(New WorkspaceAllocation With {.Count=0}))
+            Reject(Sub() WorkspaceRules.Quote(New WorkspaceAllocation With {.Kind="Ground / water vehicles",.Body=0}))
+            Reject(Sub() WorkspaceRules.Quote(New WorkspaceAllocation With {.ObjectWeightKg=-1D}))
+        End Sub)
+        test("Workspace design save and export retain allocations", Sub()
+            Dim d As New StockDesign With {.ChassisId="freighter",.PowerPlantId="diesel",
+                .Workspaces=New List(Of WorkspaceAllocation) From {New WorkspaceAllocation With {.Kind="Computer / electronics",.Count=2}}}
+            Dim baseline As New StockDesign With {.ChassisId="freighter",.PowerPlantId="diesel"}
+            Dim reopened=JsonSerializer.Deserialize(Of StockDesign)(JsonSerializer.Serialize(d))
+            Check(baseline.Calculate(catalog).Totals.CargoRemaining-reopened.Calculate(catalog).Totals.CargoRemaining=216D,"Reserve workspace CF")
+            Check(baseline.Calculate(catalog).Totals.LoadRemainingKg-reopened.Calculate(catalog).Totals.LoadRemainingKg=400D,"Reserve workspace load")
+            Check(VehicleSheet.Render(reopened,catalog).Contains("119–120"),"Workspace source retained")
+        End Sub)
+        test("Kingfishers fit two per heavy slot or torpedo tube, p. 91", Sub()
+            Dim c=StockCatalog.FindById(catalog,"attack-submarine")
+            Dim listCost As Decimal,streetCost As Decimal
+            Dim d As New StockDesign With {.CatalogModifications=New List(Of ModificationSelection) From {
+                New ModificationSelection With {.Id="internal-heavy-missile-storage",.Quantity=1}}}
+            Dim p=EquipmentCatalog.CreatePayload("kingfisher",quantity:=2)
+            p.MountId="internal-heavy-missile-storage"
+            d.Payload=New List(Of VehiclePayloadItem) From {p}
+            Check(VehiclePayload.Additions(d,c,listCost,streetCost).Sum(Function(a) a.LoadConsumedKg)=50D,"Two Kingfishers per heavy slot")
+            p.Quantity=3
+            Reject(Sub() VehiclePayload.Additions(d,c,listCost,streetCost))
+            p.Quantity=1
+            Dim second=EquipmentCatalog.CreatePayload("kingfisher")
+            second.MountId=p.MountId
+            d.Payload.Add(second)
+            VehiclePayload.Additions(d,c,listCost,streetCost)
+            d.Payload.Add(second)
+            Reject(Sub() VehiclePayload.Additions(d,c,listCost,streetCost))
+            d.Payload=New List(Of VehiclePayloadItem) From {p}
+            p.MountId="factory-torpedo-tube" : p.Quantity=2
+            VehiclePayload.Additions(d,c,listCost,streetCost)
+            p.Quantity=3
+            Reject(Sub() VehiclePayload.Additions(d,c,listCost,streetCost))
+        End Sub)
         test("Chameleon paint cannot coexist with ablative armor, p. 153", Sub()
             Dim d As New StockDesign With {.ChassisId="van",.PowerPlantId="diesel",
                 .CatalogModifications=New List(Of ModificationSelection) From {New ModificationSelection With {.Id="chameleon-paint",.Quantity=1}},
@@ -136,8 +201,8 @@ Public Module CatalogSourceChecks
             Reject(Sub() d.Calculate(catalog))
         End Sub)
     End Sub
-    Private Sub Check(value As Boolean,message As String)
-        If Not value Then Throw New Exception(message)
+    Private Sub Check(value As Boolean?,message As String)
+        If Not value.GetValueOrDefault() Then Throw New Exception(message)
     End Sub
     Private Function Number(value As String) As Decimal
         Return Decimal.Parse(value,Globalization.CultureInfo.InvariantCulture)

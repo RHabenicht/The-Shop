@@ -182,6 +182,12 @@ Public Module VehicleSheet
                 If Not String.IsNullOrWhiteSpace(item.WeaponClass) Then Row(page, $"{item.MountId} #{item.MountNumber}", $"{item.WeaponClass}; {item.Direction}; {VehiclePayload.Arc(item.MountId)}")
             Next
         End If
+        If design.Workspaces IsNot Nothing Then
+            For Each workspace In design.Workspaces
+                Dim allocation=WorkspaceRules.Quote(workspace)
+                Row(page,allocation.Name,$"{allocation.CargoConsumed} CF; {allocation.LoadConsumedKg} kg reserved. Tools and facility equipment are separate.")
+            Next
+        End If
         If design.EquipmentSettings IsNot Nothing Then
             For Each setting In design.EquipmentSettings
                 Row(page, setting.Component & " (individual)", $"{setting.Target} #{setting.Instance}; rating {setting.Rating}")

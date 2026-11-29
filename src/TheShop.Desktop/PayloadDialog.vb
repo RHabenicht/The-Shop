@@ -111,6 +111,12 @@ Friend NotInheritable Class PayloadDialog
             End If
             column.Name = field.Name
             column.HeaderText = If(field.Name = "UnitWeightKg", "Unit kg", If(field.Name = "UnitCostNuyen", "Unit list ¥", If(field.Name = "UnitCargoCf", "Unit CF", If(field.Name = "MountId", "Mount", field.Name))))
+            Select Case field.Name
+                Case "CatalogRating" : column.HeaderText = "Rating / Mp"
+                Case "CatalogVariant" : column.HeaderText = "Vehicle model / variant"
+                Case "StreetIndexOverride" : column.HeaderText = "SI override"
+                Case "Active" : column.HeaderText = "Installed / active"
+            End Select
             column.DataPropertyName = field.Name
             grid.Columns.Add(column)
         Next

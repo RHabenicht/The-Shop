@@ -4,6 +4,18 @@ The Shop is a vehicle builder for Shadowrun. This project updates James Ojaste�
 
 The port can read legacy `.shp` vehicle saves and calculate Rigger 3 Revised stock vehicle costs and remaining cargo and load from entered design values. The component catalog covers 117 chassis and 379 chassis and power plant combinations. Included chassis equipment is displayed and participates in dependencies and mounting without charging its price, space or weight again. Factory arm Strength and torpedo tube counts retain their printed specifications; unspecified torpedo loading methods are not invented. Coverage includes ground vehicles, boats, hovercraft, crewed aircraft, aerial drones, ships, submarines, sea sleds, ground drones, rail vehicles, trailers, and rocket craft. The Windows desktop editor can edit and price catalog-based designs. The Windows workflow builds the installer and verifies installation, startup, repair and uninstall.
 
+## Revised equipment and published vehicles
+
+**Payload / equipment… → Equipment catalog…** supplies 71 named equipment entries from *Rigger 3 Revised*, pp. 90–101. Entries retain printed sale units, weights, prices, Availability, Legality and source references. Ammunition sold in packs of ten keeps the pack price and pack mass. Rating-based deck accessories and autosofts calculate their printed formulas. Cyberware and the unpriced SCRE entry are references. Select **Installed / active** for autosofts to enforce the interpretation-system prerequisite, individual Pilot limit and combined Pilot × 2 limit. Performance Profile also records the vehicle model.
+
+Saved catalog payloads keep their source ID and rating. Calculations resolve current catalog values rather than trusting copied names, weights or prices. Equipment uses its own printed Street Index. A printed dash keeps the total street price pending GM review until an equipment SI override is supplied. Weapon assignments use the printed class and numbered mounts; Kingfishers fit two per heavy missile slot or torpedo tube (p. 91).
+
+**Vehicle catalog…** lists all 192 published vehicle and drone variants on pp. 158–193, with search and HTML sheet export. Printed paired ratings, parentheses, People Space, units, list prices and dashes are preserved. These are reference sheets; the chassis editor remains the workflow for constructing and changing a design.
+
+**Workspaces…** reserves the workspace CF and load on pp. 119–120, including technician/patient allocations, magical workspaces, miscellaneous objects and the Body-based vehicle/aircraft formulas. Dwarf-only and troll sizes are available. Vehicle workspace load uses the maximum Body weight from p. 62; miscellaneous space records actual object mass. Tools and facility equipment are separate catalog choices. Record a given allocation once, either here or in its existing People Space catalog entry.
+
+The source audit is being prepared independently of the next installer update. The existing 0.2.17 installer remains the installed release.
+
 ## Windows desktop
 
 At startup, the credited workshop splash screen remains visible for six seconds, then opens the editor. The artwork credits the update to NightLife and the original program to James Ojaste. The image is embedded, so it is available offline after installation.
@@ -18,7 +30,7 @@ To run the editor from source on Windows, use the .NET 10 SDK:
 dotnet run --project src/TheShop.Desktop
 ```
 
-The [Windows desktop workflow](../../actions/workflows/windows.yml) publishes a self-contained Windows executable, runs the rules and native editor tests, builds the installer and tests installation, shortcut creation, installed startup, repair, saved-file preservation and uninstall. Main-branch and release-branch builds publish a versioned GitHub release containing the installer and a ZIP with instructions, the test report and a SHA-256 checksum. Existing versioned releases are retained. Other pull requests upload a temporary `The-Shop-Windows-x64` development artifact. Release downloads do not consume GitHub Actions artifact storage. The workflow runs on source/installer pushes and pull requests and can also be started manually.
+The [Windows desktop workflow](../../actions/workflows/windows.yml) publishes a self-contained Windows executable, runs the rules and native editor tests, builds the installer and tests installation, shortcut creation, installed startup, repair, saved-file preservation and uninstall. Main-branch and release-branch builds publish a versioned GitHub release containing the installer and a ZIP with instructions, the test report and a SHA-256 checksum. Existing versioned releases are retained. Non-draft pull requests upload a temporary `The-Shop-Windows-x64` development artifact. Release downloads do not consume GitHub Actions artifact storage. The workflow runs on source/installer pushes and pull requests and can also be started manually.
 
 ## Apply design upgrades
 
@@ -46,7 +58,7 @@ Amphibious operation packages add surface-water operation to bike and car chassi
 
 The anti-theft catalog includes improved security at ratings 3–10, the electric system, and proximity alerts (*Rigger 3 Revised*, pp. 149–150). Enter the final security rating. Proximity alerts require either factory sensors or a sensor system selected in the current design.
 
-For a crane, enter its lifting capacity in kilograms. The catalog limits the rating by chassis Body, charges the rating divided by 50 in Design Points, and deducts 15 CF and 80 kg per point of Body (*Rigger 3 Revised*, pp. 150–151). Hull-only chassis have no Body-based crane rating in the catalog.
+For a crane, enter its lifting capacity in kilograms. The catalog limits the rating by the vehicle's Body or Hull Factor, charges the rating divided by 50 in Design Points, and deducts 15 CF plus 80 kg per point of Body or Hull Factor (*Rigger 3 Revised*, pp. 114, 150–151).
 
 The equipment catalog includes winches, generators for trailers, barges and rail cars, medical clinics, Valkyrie modules, and added standard, reinforced, folding, and ejection seats (*Rigger 3 Revised*, pp. 151–155). Enter winch pulling capacity in kilograms and seat counts as additional seats. Existing seating and clinic People Space are determined separately.
 
@@ -170,7 +182,7 @@ Enter a vehicle name and choose **Export HTML…**. Open the exported file in a 
 
 ## Verification
 
-The catalog contains 226 rule entries, 117 chassis and 379 compatible chassis/power plant combinations. The independent rules audit checks every electronics rating and turret variant against transcribed printed values, targeted dependency and pricing regressions, and calculation/JSON round trips for all stock combinations. The stock and quote sweeps check execution and consistency; they are not numerical proof of every formula. Windows tests exercise the editor, invalid numeric edits, missing quote prerequisites, overwrite/reopen, conversion and HTML export. Installer tests run after the source checks and verify the actual packaged application on native Windows. The package test repairs a missing program library and checks that reinstalling and uninstalling preserve saved vehicle files. Historical-version upgrades and every Windows release are not covered by this automated run.
+The catalog contains 226 modification rules, 165 retrofit entries, 71 equipment entries, 192 published vehicle rows, 13 workspace types, 117 chassis and 379 compatible chassis/power plant combinations. The independent rules audit checks every electronics rating and turret variant against transcribed printed values, targeted dependency and pricing regressions, and calculation/JSON round trips for all stock combinations. The stock and quote sweeps check execution and consistency; they are not numerical proof of every formula. Windows tests exercise the editor, invalid numeric edits, missing quote prerequisites, overwrite/reopen, conversion and HTML export. Installer tests run after the source checks and verify the actual packaged application on native Windows. The package test repairs a missing program library and checks that reinstalling and uninstalling preserve saved vehicle files. Historical-version upgrades and every Windows release are not covered by this automated run.
 
 [Rigger 3 Revised coverage](docs/RIGGER_3_REVISED_COVERAGE.md) records the implementation scope and source references. GM approval and actual player choices remain part of the vehicle sheet workflow. Missing specifications for a revised replacement are identified as source-data gaps. Obsolete rules never remain as active or manual fallback options.
 

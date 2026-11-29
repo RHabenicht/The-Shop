@@ -42,8 +42,7 @@ Friend NotInheritable Class PublishedVehicleDialog
         Dim closeButton As New Button With {.Text = "Close", .DialogResult = DialogResult.Cancel, .AutoSize = True}
         actions.Controls.Add(export) : actions.Controls.Add(closeButton) : frame.Controls.Add(actions, 0, 3)
         CancelButton = closeButton
-        AddHandler search.TextChanged, Sub(sender, e) entries.DataSource = PublishedVehicleCatalog.Search(search.Text).ToArray()
-        AddHandler entries.SelectedIndexChanged, Sub(sender, e)
+        Dim showSelection As Action = Sub()
             Dim vehicle = TryCast(entries.SelectedItem, PublishedVehicle)
             export.Enabled = vehicle IsNot Nothing
             If vehicle Is Nothing Then
@@ -57,6 +56,12 @@ Friend NotInheritable Class PublishedVehicleDialog
             If Not String.IsNullOrWhiteSpace(vehicle.Features) Then lines.Add(Environment.NewLine & vehicle.Features)
             details.Text = String.Join(Environment.NewLine, lines)
         End Sub
+        AddHandler entries.SelectedIndexChanged, Sub(sender, e) showSelection()
+        AddHandler search.TextChanged, Sub(sender, e)
+            entries.DataSource = PublishedVehicleCatalog.Search(search.Text).ToArray()
+            showSelection()
+        End Sub
         entries.DataSource = PublishedVehicleCatalog.Search("").ToArray()
+        showSelection()
     End Sub
 End Class

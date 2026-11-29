@@ -380,7 +380,7 @@ Public Module ModificationCatalog
                 Return chassis.Category = "Rotor Craft" OrElse chassis.Category = "Vectored-Thrust Aircraft"
             Case "airlock"
                 Return chassis.Category = "Submarine" OrElse
-                    (chassis.Body.HasValue AndAlso chassis.Category <> "Bike" AndAlso Not chassis.IsDrone AndAlso chassis.Id <> "sand-buggy")
+                    (VehicleScale.RuleBody(chassis) > 0D AndAlso chassis.Category <> "Bike" AndAlso Not chassis.IsDrone AndAlso chassis.Id <> "sand-buggy")
             Case "extra-entry-points"
                 Return MaximumQuantity(rule, chassis) > 0
             Case "ballast-tanks"
@@ -420,20 +420,20 @@ Public Module ModificationCatalog
             Case "bucket-seat", "reinforced-bucket-seat", "ejection-bucket-seat", "reinforced-ejection-bucket-seat"
                 Return Not chassis.IsDrone
             Case "crane"
-                Return chassis.Body.GetValueOrDefault() > 0
+                Return VehicleScale.RuleBody(chassis) > 0D
             Case "aircraft-flotation"
                 Return plant.StartingSpeed.HasValue AndAlso (chassis.Category = "Fixed-Wing Aircraft" OrElse
                     chassis.Category = "Rotor Craft" OrElse chassis.Category = "Vectored-Thrust Aircraft")
             Case "mechanical-arm"
-                Return chassis.Body.GetValueOrDefault() > 0
+                Return VehicleScale.RuleBody(chassis) > 0D
             Case "mechanical-arm-strength"
                 Return MaximumQuantity(rule, chassis) > 0
             Case "drone-rack-body-0", "drone-rack-body-1", "drone-rack-body-2", "drone-rack-body-3"
-                Return chassis.Body.GetValueOrDefault() > 0
+                Return VehicleScale.RuleBody(chassis) > 0D
             Case "cabin-gas-seal", "cabin-water-seal", "cabin-overpressure"
-                Return chassis.Body.HasValue AndAlso chassis.Category <> "Bike" AndAlso Not chassis.IsDrone AndAlso chassis.Id <> "sand-buggy"
+                Return VehicleScale.RuleBody(chassis) > 0D AndAlso chassis.Category <> "Bike" AndAlso Not chassis.IsDrone AndAlso chassis.Id <> "sand-buggy"
             Case "engine-water-seal"
-                Return chassis.Body.HasValue AndAlso chassis.Category <> "Bike" AndAlso
+                Return VehicleScale.RuleBody(chassis) > 0D AndAlso chassis.Category <> "Bike" AndAlso
                     chassis.Id <> "sand-buggy" AndAlso plant.Id <> "unpowered"
             Case "life-support"
                 Return Not chassis.IsDrone AndAlso chassis.Category <> "Bike"
@@ -493,7 +493,7 @@ Public Module ModificationCatalog
             Case "setup-breakdown", "setup-time-reduction"
                 Return chassis.Body.HasValue AndAlso chassis.Body.Value <= If(chassis.IsDrone, 3, 2)
             Case "structural-agility", "smart-materials"
-                Return chassis.Body.HasValue AndAlso plant.Id <> "unpowered"
+                Return VehicleScale.RuleBody(chassis) > 0D AndAlso plant.Id <> "unpowered"
             Case "tailhook", "stol-profile", "vstol-profile"
                 Return chassis.Category = "Fixed-Wing Aircraft" AndAlso chassis.Body.GetValueOrDefault() > 0
             Case "ducted-waterjet"
@@ -516,14 +516,15 @@ Public Module ModificationCatalog
             Case "sidecar"
                 Return chassis.Category = "Bike" AndAlso chassis.Id <> "atv"
             Case "improved-control-surfaces"
-                Return chassis.Category = "Boat" AndAlso chassis.Handling.HasValue
+                Return {"Boat", "Ship", "Submarine"}.Contains(chassis.Category) AndAlso chassis.Handling.HasValue
             Case "special-machinery", "weapon-gyro-stabilization"
                 Return VehicleScale.RuleBody(chassis) > 0D
             Case "standard-tires", "performance-tires", "off-road-tires", "dual-purpose-tires", "runflat-upgrade", "improved-suspension", "off-road-suspension",
                  "spare-standard-tires", "spare-performance-tires", "spare-off-road-tires", "spare-dual-purpose-tires"
-                Return chassis.Body.GetValueOrDefault() > 0 AndAlso Not chassis.IsDrone AndAlso
+                Return chassis.Body.GetValueOrDefault() > 0 AndAlso
                     (chassis.Category = "Bike" OrElse
-                    (chassis.Category = "Car" AndAlso chassis.Id <> "tracked-apc" AndAlso Not chassis.Id.EndsWith("-caterpillar", StringComparison.Ordinal)))
+                    (chassis.Category = "Car" AndAlso chassis.Id <> "tracked-apc" AndAlso chassis.Id <> "micro-crawler" AndAlso
+                     Not chassis.Id.EndsWith("-tracked-crawler", StringComparison.Ordinal) AndAlso Not chassis.Id.EndsWith("-caterpillar", StringComparison.Ordinal)))
             Case Else
                 Return True
         End Select
@@ -844,8 +845,8 @@ Public Module ModificationCatalog
         If seen.Contains("smart-armor") AndAlso If(finalRatings?.Armor, chassis.Armor.GetValueOrDefault()) < 1 Then
             Throw New ArgumentException("Smart armor requires vehicle Armor of at least 1.")
         End If
-        If seen.Contains("chameleon-paint") AndAlso (seen.Contains("smart-armor") OrElse seen.Contains("radar-absorbent-materials")) Then
-            Throw New ArgumentException("Chameleon paint is incompatible with smart armor and radar-absorbent materials.")
+        If seen.Contains("chameleon-paint") AndAlso (seen.Contains("smart-armor") OrElse seen.Contains("radar-absorbent-materials") OrElse seen.Contains("ablative-armor")) Then
+            Throw New ArgumentException("Chameleon paint is incompatible with smart armor, ablative armor and radar-absorbent materials.")
         End If
         For Each choice In validated.Where(Function(item) item.Rule.Id = "radar-absorbent-materials" OrElse item.Rule.Id = "thermal-baffles")
             If finalRatings Is Nothing Then finalRatings = New ModifiedRatings()

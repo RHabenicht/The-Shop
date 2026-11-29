@@ -35,6 +35,8 @@ Public NotInheritable Class StockDesign
     Public Property Payload As List(Of VehiclePayloadItem)
     <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
     Public Property EquipmentSettings As List(Of EquipmentSetting)
+    <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+    Public Property Workspaces As List(Of WorkspaceAllocation)
 
     Public Function Calculate(catalog As IReadOnlyList(Of StockChassis)) As StockDesignResult
         If Additions Is Nothing Then Throw New ArgumentException("Additions must be an array.")
@@ -74,7 +76,7 @@ Public NotInheritable Class StockDesign
             .LoadCapacityKg = load,
             .StreetIndex = If(StreetIndex, BookStreetIndex()),
             .MarkupAdjustment = MarkupAdjustment,
-            .Additions = If(Additions, New List(Of DesignAddition)).Concat(payloadAdditions).ToList()
+            .Additions = If(Additions, New List(Of DesignAddition)).Concat(payloadAdditions).Concat(WorkspaceRules.Additions(Workspaces)).ToList()
         }
         If auxiliary IsNot Nothing Then
             Dim size = CDec(If(chassis.Hull, chassis.Body).GetValueOrDefault())
@@ -100,9 +102,14 @@ Public NotInheritable Class StockDesign
         Dim modifiedRatings As ModifiedRatings = Nothing
         Dim modifications = ModificationCatalog.Apply(designSelections, chassis, powerPlant, design, ratings, modifiedRatings)
         Dim totals = design.Calculate()
+        Dim equipmentList = EquipmentCatalog.ListCost(Payload)
+        Dim equipmentStreet = EquipmentCatalog.StreetCost(Payload)
+        totals.StreetCostNuyen = (totals.BaseCostNuyen - equipmentList) * design.StreetIndex + equipmentStreet
         Dim originalCargo = totals.CargoRemaining + payloadAdditions.Take(If(Payload?.Count, 0)).Sum(Function(item) item.CargoConsumed)
         Dim retrofits = RetrofitCatalog.Apply(retrofitSelections, designSelections, chassis, powerPlant, ratings, totals, validationCargo, validationLoad, modifiedRatings,
                                               design.StreetIndex, If(EffectiveClass().HasValue, VehicleAvailability.Calculate(EffectiveClass().Value, totals.BaseCostNuyen), Nothing), originalCargo, priorAdditions)
+        EquipmentCatalog.ValidateActive(Payload, chassis, powerPlant, StockCatalog.FactoryMountSelections(chassis).
+            Concat(RetrofitCatalog.CombinedSelections(designSelections, retrofitSelections)).ToArray(), modifiedRatings)
         Dim externalCargo = If(retrofits?.Sum(Function(item) item.Quote.ExternalCargoCapacity), 0D)
         Dim resolvedClass = EffectiveClass()
         Dim availability = If(resolvedClass.HasValue, VehicleAvailability.Calculate(resolvedClass.Value, totals.BaseCostNuyen), Nothing)

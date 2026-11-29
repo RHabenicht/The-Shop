@@ -32,6 +32,7 @@ Public NotInheritable Class DesignForm
     Private ReadOnly specialtyBox As New ComboBox With {.Name = "specialtyClass", .DropDownStyle = ComboBoxStyle.DropDownList, .Dock = DockStyle.Fill}
     Private payload As List(Of VehiclePayloadItem)
     Private equipmentSettings As List(Of EquipmentSetting)
+    Private workspaces As List(Of WorkspaceAllocation)
     Private upgrades As DesignUpgrades
     Private catalogModifications As List(Of ModificationSelection)
     Private installedRetrofits As List(Of ModificationSelection)
@@ -103,7 +104,25 @@ Public NotInheritable Class DesignForm
         AddAction(actions, "Design upgrades…", AddressOf EditUpgrades)
         AddAction(actions, "Catalog mods…", AddressOf EditModifications)
         AddAction(actions, "Auxiliary engine…", AddressOf EditAuxiliaryEngine)
+        AddAction(actions, "Workspaces…", Sub(sender, e)
+            Dim validate As Action(Of List(Of WorkspaceAllocation)) = Sub(items)
+                Dim design=ReadDesign()
+                design.Workspaces=items
+                design.Calculate(catalog)
+            End Sub
+            Using dialog As New WorkspaceDialog(workspaces,validate)
+                If dialog.ShowDialog(Me)=DialogResult.OK Then
+                    workspaces=dialog.Selection
+                    ClearTotals(sender,e)
+                End If
+            End Using
+        End Sub)
         AddAction(actions, "Payload / equipment…", AddressOf EditPayload)
+        AddAction(actions, "Vehicle catalog…", Sub(sender, e)
+            Using dialog As New PublishedVehicleDialog()
+                dialog.ShowDialog(Me)
+            End Using
+        End Sub)
         AddAction(actions, "Retrofit quote…", AddressOf ShowRetrofitQuote)
         AddAction(actions, "Installed retrofits…", AddressOf EditInstalledRetrofits)
         AddAction(actions, "Open design…", AddressOf OpenDesign)
@@ -180,7 +199,7 @@ Public NotInheritable Class DesignForm
             .ChassisId = DirectCast(chassisBox.SelectedItem, StockChassis).Id,
             .PowerPlantId = DirectCast(powerPlantBox.SelectedItem, StockPowerPlant).Id,
             .EngineStress = ReadOptionalInteger(engineStress.Text, "Permanent engine Stress"),
-            .Payload = payload, .EquipmentSettings = equipmentSettings,
+            .Payload = payload, .EquipmentSettings = equipmentSettings, .Workspaces = workspaces,
             .StreetIndex = ReadOptional(streetIndex.Text, "Street Index"),
             .SpecialtyClass = CType(specialtyBox.SelectedItem, VehicleSpecialtyClass),
             .Name = If(String.IsNullOrWhiteSpace(vehicleName.Text), Nothing, vehicleName.Text),
@@ -257,7 +276,8 @@ Public NotInheritable Class DesignForm
 
     Private Sub ShowTotals(result As StockDesignResult)
         Dim totalsValue = result.Totals
-        totals.Text = $"{totalsValue.DesignPoints:N} Design Points    Base ¥{totalsValue.BaseCostNuyen:N}    Street ¥{totalsValue.StreetCostNuyen:N}" &
+        totals.Text = $"{totalsValue.DesignPoints:N} Design Points    Base ¥{totalsValue.BaseCostNuyen:N}    " &
+            If(totalsValue.StreetCostNuyen.HasValue, $"Street ¥{totalsValue.StreetCostNuyen:N}", "Street price pending GM review (unlisted equipment Street Index)") &
             Environment.NewLine & $"Street Index {result.EffectiveStreetIndex}    Remaining cargo {totalsValue.CargoRemaining:0.##} CF    Remaining load {totalsValue.LoadRemainingKg:0.##} kg"
         If result.UpgradedRatings?.AdditionalFuelCapacity.HasValue Then totals.Text &= Environment.NewLine & $"Additional fuel storage {result.UpgradedRatings.AdditionalFuelCapacity} {result.UpgradedRatings.AdditionalFuelUnit}; original tank units retained."
         If result.ModifiedRatings?.PersonalArmor.HasValue Then totals.Text &= Environment.NewLine & $"Personal ballistic armor {result.ModifiedRatings.PersonalArmor}"
@@ -501,6 +521,7 @@ Public NotInheritable Class DesignForm
         specialtyBox.SelectedItem = design.SpecialtyClass
         payload = design.Payload
         equipmentSettings = design.EquipmentSettings
+        workspaces = design.Workspaces
         engineStress.Text = design.EngineStress?.ToString(CultureInfo.CurrentCulture)
         vehicleName.Text = design.Name
         markup.Text = design.MarkupAdjustment.ToString(CultureInfo.CurrentCulture)

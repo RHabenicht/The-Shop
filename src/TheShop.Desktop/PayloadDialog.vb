@@ -16,7 +16,7 @@ Friend NotInheritable Class PayloadDialog
     Private ReadOnly validationMessage As New Label With {.Name = "payloadValidation", .AutoSize = True, .ForeColor = Color.DarkRed, .MaximumSize = New Size(900, 0)}
     Public ReadOnly Property Payload As List(Of VehiclePayloadItem)
         Get
-            Return If(payloadRows.Count = 0, Nothing, payloadRows.ToList())
+            Return If(payloadRows.Count = 0, Nothing, payloadRows.Select(Function(item) EquipmentCatalog.Resolve(item)).ToList())
         End Get
     End Property
     Public ReadOnly Property Settings As List(Of EquipmentSetting)
@@ -57,6 +57,13 @@ Friend NotInheritable Class PayloadDialog
         settingsPage.Controls.Add(instructions)
         frame.Controls.Add(tabs, 0, 1)
         Dim actions As New FlowLayoutPanel With {.Dock = DockStyle.Fill, .AutoSize = True}
+        Dim catalogButton As New Button With {.Name = "browseEquipmentCatalog", .Text = "Equipment catalog…", .AutoSize = True}
+        AddHandler catalogButton.Click, Sub(sender, e)
+            Using dialog As New EquipmentCatalogDialog()
+                If dialog.ShowDialog(Me) = DialogResult.OK Then payloadRows.Add(dialog.Selection)
+            End Using
+        End Sub
+        actions.Controls.Add(catalogButton)
         Dim applyButton As New Button With {.Name = "applyPayload", .Text = "Apply", .AutoSize = True, .CausesValidation = False}
         AddHandler applyButton.Click, Sub(sender, e)
                                           If Not payloadGrid.EndEdit() OrElse Not settingGrid.EndEdit() Then Return
@@ -84,6 +91,7 @@ Friend NotInheritable Class PayloadDialog
             .AllowUserToAddRows = True, .AllowUserToDeleteRows = True, .AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells}
         Dim rowType = If(TypeOf data Is BindingList(Of VehiclePayloadItem), GetType(VehiclePayloadItem), GetType(EquipmentSetting))
         For Each field As PropertyDescriptor In TypeDescriptor.GetProperties(rowType)
+            If field.Name = "CatalogId" Then Continue For
             Dim column As DataGridViewColumn
             If field.Name = "MountId" Then
                 column = New DataGridViewComboBoxColumn With {.DataSource = mountChoices.ToArray(), .DisplayMember = "Name", .ValueMember = "Id"}
@@ -103,10 +111,22 @@ Friend NotInheritable Class PayloadDialog
             End If
             column.Name = field.Name
             column.HeaderText = If(field.Name = "UnitWeightKg", "Unit kg", If(field.Name = "UnitCostNuyen", "Unit list ¥", If(field.Name = "UnitCargoCf", "Unit CF", If(field.Name = "MountId", "Mount", field.Name))))
+            Select Case field.Name
+                Case "CatalogRating" : column.HeaderText = "Rating / Mp"
+                Case "CatalogVariant" : column.HeaderText = "Vehicle model / variant"
+                Case "StreetIndexOverride" : column.HeaderText = "SI override"
+                Case "Active" : column.HeaderText = "Installed / active"
+            End Select
             column.DataPropertyName = field.Name
             grid.Columns.Add(column)
         Next
         grid.DataSource = data
+        AddHandler grid.CellBeginEdit, Sub(sender, e)
+            If Not TypeOf data Is BindingList(Of VehiclePayloadItem) Then Return
+            Dim item = TryCast(grid.Rows(e.RowIndex).DataBoundItem, VehiclePayloadItem)
+            If item IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(item.CatalogId) AndAlso
+                {"Name", "UnitWeightKg", "UnitCostNuyen", "WeaponClass"}.Contains(grid.Columns(e.ColumnIndex).Name) Then e.Cancel = True
+        End Sub
         AddHandler grid.DataError, Sub(sender, e)
                                       e.ThrowException = False
                                       e.Cancel = True

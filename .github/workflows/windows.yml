@@ -81,7 +81,7 @@ jobs:
           gh release view $tag --json url,assets
           if ($LASTEXITCODE -ne 0) { throw "The published release could not be verified." }
       - name: Upload tested installer
-        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
+        if: github.event_name == 'pull_request' && !github.event.pull_request.draft && !startsWith(github.head_ref, 'release/')
         uses: actions/upload-artifact@v4
         with:
           retention-days: 1

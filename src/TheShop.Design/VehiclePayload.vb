@@ -1,6 +1,14 @@
 Imports System.Text.Json.Serialization
 
 Public NotInheritable Class VehiclePayloadItem
+    <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+    Public Property CatalogId As String
+    Public Property CatalogRating As Integer = 1
+    <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+    Public Property CatalogVariant As String
+    Public Property Active As Boolean
+    <JsonIgnore(Condition:=JsonIgnoreCondition.WhenWritingNull)>
+    Public Property StreetIndexOverride As Decimal?
     Public Property Name As String
     Public Property Quantity As Integer = 1
     Public Property UnitWeightKg As Decimal
@@ -42,7 +50,8 @@ Public Module VehiclePayload
         Dim usedStorage As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
         Dim used As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
         If design.Payload IsNot Nothing Then
-            For Each item In design.Payload
+            For Each sourceItem In design.Payload
+                Dim item = EquipmentCatalog.Resolve(sourceItem)
                 If item Is Nothing OrElse String.IsNullOrWhiteSpace(item.Name) OrElse item.Quantity < 1 OrElse item.UnitWeightKg < 0D OrElse item.UnitCostNuyen < 0D OrElse item.UnitCargoCf < 0D Then Throw New ArgumentException("Payload requires a name, positive count and nonnegative weight, price and cargo.")
                 Dim storedInTurret = False
                 Dim mountId = If(item.MountId, "").ToLowerInvariant()
@@ -69,20 +78,25 @@ Public Module VehiclePayload
                     Dim capacity As Decimal
                     Dim key = mountId & "#" & item.MountNumber
                     If ordnance Then
-                        ValidateOrdnanceMount(mountId, item.WeaponClass, chassis)
+                        ValidateOrdnanceMount(mountId, item.WeaponClass, chassis, item.CatalogId)
                         If mountId.StartsWith("external-missile-mounts", StringComparison.Ordinal) AndAlso (chassis.Category.Contains("Aircraft") OrElse chassis.Category = "Rotor Craft") Then
                             capacity = If(mountId.EndsWith("reinforced", StringComparison.Ordinal), 1500D, 300D)
                             value = item.UnitWeightKg
                         Else
                             capacity = 1D
-                            value = 1D
-                            ' Storage quantities reserve consecutive numbered slots, never the same slot twice.
+                            Dim kingfisher = String.Equals(item.CatalogId, "kingfisher", StringComparison.OrdinalIgnoreCase)
+                            Dim tube = mountId = "torpedo-tube-manual" OrElse mountId = "torpedo-tube-autoloader" OrElse mountId = "factory-torpedo-tube"
+                            value = If(kingfisher AndAlso tube, 0.5D, 1D)
+                            ' Kingfishers fit two per heavy slot or tube (p. 91); all other stores use one slot.
                             If mountId = "internal-missile-storage" OrElse mountId = "internal-heavy-missile-storage" OrElse mountId = "torpedo-storage-rack" Then
-                                If CLng(item.MountNumber) + item.Quantity - 1L > count Then Throw New ArgumentException("Ordnance exceeds the allocated storage slots.")
-                                For slot As Integer = item.MountNumber To item.MountNumber + item.Quantity - 1
+                                Dim slotSize = If(kingfisher AndAlso mountId = "internal-heavy-missile-storage", 0.5D, 1D)
+                                Dim needed = CLng(Math.Ceiling(CDec(item.Quantity) * slotSize))
+                                If CLng(item.MountNumber) + needed - 1L > count Then Throw New ArgumentException("Ordnance exceeds the allocated storage slots.")
+                                For index As Integer = 0 To item.Quantity - 1
+                                    Dim slot = CLng(item.MountNumber) + CLng(Math.Floor(CDec(index) * slotSize))
                                     Dim slotKey = mountId & "#" & slot
-                                    If used.ContainsKey(slotKey) Then Throw New ArgumentException("An ordnance storage slot is already occupied.")
-                                    used(slotKey) = 1D
+                                    used(slotKey) = If(used.ContainsKey(slotKey), used(slotKey), 0D) + slotSize
+                                    If used(slotKey) > 1D Then Throw New ArgumentException("An ordnance storage slot is already occupied.")
                                 Next
                                 capacity = item.Quantity
                                 value = 0D
@@ -202,13 +216,13 @@ Public Module VehiclePayload
         Throw New ArgumentException("Recoil adjusters require a fixed mount or turret.")
     End Function
 
-    Private Sub ValidateOrdnanceMount(id As String, weaponClass As String, chassis As StockChassis)
+    Private Sub ValidateOrdnanceMount(id As String, weaponClass As String, chassis As StockChassis, catalogId As String)
         Dim kind = weaponClass.ToLowerInvariant()
         Select Case id
             Case "internal-missile-storage"
                 If kind <> "missile" AndAlso kind <> "rocket" Then Throw New ArgumentException("Standard internal storage accepts normal missiles and rockets.")
             Case "internal-heavy-missile-storage"
-                If kind <> "heavy missile" AndAlso Not (kind = "torpedo" AndAlso chassis.Category = "Ship") Then Throw New ArgumentException("Heavy internal storage accepts heavy missiles or surface-ship torpedoes.")
+                If Not String.Equals(catalogId, "kingfisher", StringComparison.OrdinalIgnoreCase) AndAlso kind <> "heavy missile" AndAlso Not (kind = "torpedo" AndAlso chassis.Category = "Ship") Then Throw New ArgumentException("Heavy internal storage accepts heavy missiles or surface-ship torpedoes.")
             Case "torpedo-storage-rack"
                 If kind <> "torpedo" Then Throw New ArgumentException("A torpedo storage rack accepts torpedoes.")
             Case "torpedo-tube-manual", "torpedo-tube-autoloader", "factory-torpedo-tube"

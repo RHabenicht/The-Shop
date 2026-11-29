@@ -107,7 +107,7 @@ Public Module VehicleSheet
         If design.EngineStress.HasValue Then Row(page, "Permanent engine Stress (GM result)", Number(design.EngineStress))
         Row(page, "Street Index", Number(result.EffectiveStreetIndex))
         If design.SpecialtyClass <> VehicleSpecialtyClass.None Then Row(page, "Specialty class", design.SpecialtyClass.ToString())
-        Row(page, "Street price", "¥" & Number(totals.StreetCostNuyen))
+        Row(page, "Street price", If(totals.StreetCostNuyen.HasValue, "¥" & Number(totals.StreetCostNuyen), "Pending GM review (unlisted Street Index)"))
         If result.EffectiveAvailabilityClass.HasValue Then Row(page, "Effective vehicle class", result.EffectiveAvailabilityClass.ToString())
         If result.Availability IsNot Nothing Then
             Row(page, "Availability", $"{Number(result.Availability.Rating)} / {Number(result.Availability.BaseDays)} days")
@@ -163,9 +163,29 @@ Public Module VehicleSheet
             Row(page, mount.Id & " internal space", $"Per turret: {VehiclePayload.TurretStorage(mount.Id)} CF; {VehiclePayload.TurretSeating(mount.Id)} seating positions; {VehiclePayload.Arc(mount.Id)}")
         Next
         If design.Payload IsNot Nothing Then
-            For Each item In design.Payload
+            For Each sourceItem In design.Payload
+                Dim item = EquipmentCatalog.Resolve(sourceItem)
                 Row(page, item.Name & " (payload)", $"{item.Quantity}; {item.UnitWeightKg * item.Quantity} kg; {item.UnitCargoCf * item.Quantity} CF; list ¥{item.UnitCostNuyen * item.Quantity:N2}")
+                If Not String.IsNullOrWhiteSpace(item.CatalogId) Then
+                    Dim quote = EquipmentCatalog.Quote(item.CatalogId, item.CatalogRating, item.StreetIndexOverride)
+                    Row(page, item.Name & " source", $"Rigger 3 Revised p. {quote.Rule.SourcePage}; {quote.Rule.UnitLabel}; Availability {quote.Availability}; Legality {quote.Rule.Legality}; " &
+                        If(quote.StreetCostNuyen.HasValue, $"street ¥{quote.StreetCostNuyen * item.Quantity:N2}", "street price pending GM review"))
+                    If Not quote.UnitWeightKg.HasValue Then Row(page, item.Name & " weight", "— in source table; no quantified mass listed")
+                    If quote.Rule.Specifications IsNot Nothing Then
+                        For Each spec In quote.Rule.Specifications
+                            Row(page, item.Name & " — " & spec.Key, spec.Value)
+                        Next
+                    End If
+                    If quote.Rule.Notes IsNot Nothing Then Row(page, item.Name & " notes", quote.Rule.Notes)
+                    If item.Active Then Row(page, item.Name & " use", "Installed / active")
+                End If
                 If Not String.IsNullOrWhiteSpace(item.WeaponClass) Then Row(page, $"{item.MountId} #{item.MountNumber}", $"{item.WeaponClass}; {item.Direction}; {VehiclePayload.Arc(item.MountId)}")
+            Next
+        End If
+        If design.Workspaces IsNot Nothing Then
+            For Each workspace In design.Workspaces
+                Dim allocation=WorkspaceRules.Quote(workspace)
+                Row(page,allocation.Name,$"{allocation.CargoConsumed} CF; {allocation.LoadConsumedKg} kg reserved. Tools and facility equipment are separate.")
             Next
         End If
         If design.EquipmentSettings IsNot Nothing Then

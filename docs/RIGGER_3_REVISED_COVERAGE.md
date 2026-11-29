@@ -4,6 +4,9 @@ Rigger 3 Revised supplies the rules and prices. Rigger 2 source records are conv
 
 | Area | Implemented behavior | Printed reference |
 | --- | --- | --- |
+| Published vehicles | 192 named vehicle/drone variants; searchable reference sheets and HTML export; printed fields and factory features retained | 158–193 |
+| Named equipment | 71 weapons, ammunition, missiles, naval ordnance, deck accessories, autosofts and accessory variants; printed units and source references | 90–101 |
+| Workspaces | 13 allocations; occupant size, vehicle Body cubed and actual miscellaneous object mass; separate equipment costs | 62, 119–120 |
 | Components | 117 chassis and 379 power plant combinations; original units retained | 194–205 |
 | Functional upgrades | Speed, acceleration, Handling, cargo, Load, depth, Economy, fuel storage and Signature; chassis and plant limits | 114–116 |
 | Underwater vehicles | Sealed non-submarine starting depth, drone multiplier, depth maximum and reinforcement weight | 115 |
@@ -14,7 +17,7 @@ Rigger 3 Revised supplies the rules and prices. Rigger 2 source records are conv
 | Protection | Vehicle, personal ballistic, concealed, ablative and smart armor; seals, life support, roll bars | 131–134 |
 | Signature systems | Active thermal masking and venting, baffles, radar materials, noisemakers | 134–135 |
 | Weapons | Mount budgets, turret Weapon Values, arcs, pop-up/anti-aircraft combinations, recoil, aircraft door guns | 135–142 |
-| Naval equipment | Launch stations, tubes/loaders, storage racks and external/internal ordnance mounts | 137–141 |
+| Naval equipment | Launch stations, tubes/loaders, storage racks and external/internal ordnance mounts; two Kingfishers per heavy slot or tube | 91, 137–141 |
 | Payload | Actual item count, weight, list price and cargo; weapons/ordnance assigned to numbered mounts | 135–141 |
 | Turret storage | Per-turret CF and seating; stored cargo does not consume vehicle CF twice | 140 |
 | Electronics | Sensors, sonar, ECM/ECCM/ED/ECD, ports, amplifiers, encryption and relay units | 142–148 |
@@ -35,7 +38,7 @@ Some engine tables and the fuel-enlargement table use incompatible units. Additi
 
 The p. 195 Cars: All Others battery formula is retained for all remaining car chassis. A nonpositive starting Acceleration receives a source note; functional upgrades or another engine are needed before movement. No unprinted minimum rating is substituted.
 
-A named weapon, ammunition load, passenger, tool or electronic device requires its actual weight and purchase price. These are payload inputs; selecting a generic vehicle component does not identify a particular model. Physical mount/space costs already reserved by a catalog entry must not be entered a second time as payload cargo.
+Named equipment from pp. 90–101 supplies its printed price and weight automatically; missing weights remain identified as unlisted. Other weapons, ammunition, passengers, tools and electronic devices need actual payload inputs. Selecting a generic vehicle component does not identify a particular model. Published vehicle sheets retain the book's complete ratings and are not editable chassis reconstructions. Physical mount/space costs already reserved by a catalog entry must not be entered a second time as payload cargo.
 
 The old medical-treatment record contains patient count but no revised clinic rating. The old drone-rack record contains storage space but no carried drone Body. Such incomplete records retain their original data and a conversion explanation. Revised components can be selected in the catalog once those actual specifications are known. Obsolete aggregate engine-budget checks and old price modifiers are discarded. Convertible tops retain their current revised p. 150 implementation. Homebrew or unknown options are removed from the active design. Arms, recoil, amplifiers and tires use the same current calculators as new designs; no copied pricing formula is retained in the importer. Source history never supplies executable rules or prices.
 

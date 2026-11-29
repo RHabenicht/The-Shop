@@ -9,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="StockCatalog.json" LogicalName="TheShop.Design.StockCatalog.json" />
+    <EmbeddedResource Include="EquipmentCatalog.json" LogicalName="TheShop.Design.EquipmentCatalog.json" />
+    <EmbeddedResource Include="PublishedVehicles.json" LogicalName="TheShop.Design.PublishedVehicles.json" />
     <EmbeddedResource Include="LegacyOptionMappings.json" LogicalName="TheShop.Design.LegacyOptionMappings.json" />
     <EmbeddedResource Include="LegacyChassisSensors.json" LogicalName="TheShop.Design.LegacyChassisSensors.json" />
   </ItemGroup>

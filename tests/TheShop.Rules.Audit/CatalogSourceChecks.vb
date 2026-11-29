@@ -108,11 +108,11 @@ Public Module CatalogSourceChecks
                 .Payload = New List(Of VehiclePayloadItem) From {EquipmentCatalog.CreatePayload("harpoon-gun")}}
             d.Payload(0).UnitCostNuyen = 1D
             Dim r = d.Calculate(catalog)
-            Check(r.Totals.BaseCostNuyen = 16000D AndAlso r.Totals.StreetCostNuyen = 41500D, "9500 × 3 plus 6500 × 2")
+            Check(r.Totals.BaseCostNuyen = 16500D AndAlso r.Totals.StreetCostNuyen = 43000D, "10000 × 3 plus 6500 × 2")
             d.Payload(0) = EquipmentCatalog.CreatePayload("firelance")
             Check(Not d.Calculate(catalog).Totals.StreetCostNuyen.HasValue, "Do not fabricate a military SI")
             d.Payload(0).StreetIndexOverride = 2D
-            Check(d.Calculate(catalog).Totals.StreetCostNuyen = 628500D, "GM override")
+            Check(d.Calculate(catalog).Totals.StreetCostNuyen = 630000D, "GM override")
             Check(VehicleSheet.Render(d,catalog).Contains("Rigger 3 Revised p. 90"), "Saved source metadata")
         End Sub)
         test("Wheeled drone tire choices, with tracked exclusions", Sub()

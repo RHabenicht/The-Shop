@@ -14,7 +14,7 @@ Saved catalog payloads keep their source ID and rating. Calculations resolve cur
 
 **Workspaces…** reserves the workspace CF and load on pp. 119–120, including technician/patient allocations, magical workspaces, miscellaneous objects and the Body-based vehicle/aircraft formulas. Dwarf-only and troll sizes are available. Vehicle workspace load uses the maximum Body weight from p. 62; miscellaneous space records actual object mass. Tools and facility equipment are separate catalog choices. Record a given allocation once, either here or in its existing People Space catalog entry.
 
-The source audit is being prepared independently of the next installer update. The existing 0.2.17 installer remains the installed release.
+These additions are included in the 0.2.18 Windows installer.
 
 ## Windows desktop
 

@@ -16,7 +16,7 @@ Public NotInheritable Class SplashForm
     Public Sub New()
         Text = "The Shop | Starting"
         AccessibleName = "The Shop startup splash"
-        AccessibleDescription = "Updated by NightLife. Original by James Ojaste."
+        AccessibleDescription = "The Shop 2.0. Updated by NightLife. Original by James Ojaste. Tested by Spoon. Update permission by James Ojaste."
         FormBorderStyle = FormBorderStyle.None
         StartPosition = FormStartPosition.Manual
         AutoScaleMode = AutoScaleMode.None

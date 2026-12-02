@@ -49,7 +49,7 @@ Public NotInheritable Class DesignForm
     }
 
     Public Sub New()
-        Text = "The Shop | Rigger 3 Revised"
+        Text = "The Shop 2.0 | Rigger 3 Revised"
         AutoScaleMode = AutoScaleMode.Dpi
         ClientSize = New Size(900, 650)
         MinimumSize = New Size(780, 550)
@@ -485,7 +485,7 @@ Public NotInheritable Class DesignForm
     End Sub
 
     Private Sub OpenDesign(sender As Object, e As EventArgs)
-        Using dialog As New OpenFileDialog With {.Filter = "The Shop design (*.json)|*.json"}
+        Using dialog As New OpenFileDialog With {.Filter = "The Shop 2.0 design (*.json)|*.json"}
             If dialog.ShowDialog(Me) <> DialogResult.OK Then Return
             If Not ConfirmDiscardOrSave() Then Return
             Try
@@ -532,7 +532,7 @@ Public NotInheritable Class DesignForm
         Try
             Dim design = ReadDesign()
             Dim result = design.Calculate(catalog)
-            Using dialog As New SaveFileDialog With {.Filter = "The Shop design (*.json)|*.json", .DefaultExt = "json"}
+            Using dialog As New SaveFileDialog With {.Filter = "The Shop 2.0 design (*.json)|*.json", .DefaultExt = "json"}
                 If dialog.ShowDialog(Me) <> DialogResult.OK Then Return False
                 WriteDesignFile(dialog.FileName, design)
                 ShowTotals(result)

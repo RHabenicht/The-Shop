@@ -26,7 +26,7 @@ Public Module VehicleSheet
         Dim name = If(String.IsNullOrWhiteSpace(design.Name), chassis.Name, design.Name)
         Dim page As New StringBuilder()
         page.Append("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>")
-        page.Append("<title>").Append(E(name)).Append(" — The Shop</title><style>")
+        page.Append("<title>").Append(E(name)).Append(" — The Shop 2.0</title><style>")
         page.Append("body{font:15px/1.45 system-ui,sans-serif;color:#17202b;background:#edf0f3;margin:0}main{max-width:960px;margin:28px auto;padding:32px;background:white}h1{font-size:30px;margin:0}h2{font-size:18px;border-bottom:2px solid #23384c;padding-bottom:6px;margin-top:28px}.subtitle{color:#4d5d6c;margin:4px 0 22px}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{text-align:left;padding:8px;border-bottom:1px solid #d7dfe5;vertical-align:top}th{background:#f0f3f6;font-weight:600}tr{break-inside:avoid}td:first-child{width:40%}.footer{font-size:12px;color:#536170;margin-top:24px}@media print{body{background:white}main{margin:0;padding:0;max-width:none}h2{break-after:avoid}table{font-size:11px}th,td{padding:5px}@page{margin:15mm}}")
         page.Append("</style></head><body><main><h1>").Append(E(name)).Append("</h1><p class='subtitle'>")
         page.Append(E(chassis.Category)).Append(" · ").Append(E(chassis.Name)).Append(" · ").Append(E(plant.Name))
@@ -219,7 +219,7 @@ Public Module VehicleSheet
             page.Append("<p>Customized engine: GM secretly makes the appropriate Build/Repair Test at twice the installation target. Failure adds 1D6 divided by 2, rounded up, permanent engine Stress (Rigger 3 Revised p. 125).</p>")
         End If
         page.Append("<h2>GM review</h2><p>Proposed vehicle. Final approval, price, Street Index, Availability and any changes are determined by the gamemaster (Rigger 3 Revised, pp. 113, 121).</p>")
-        page.Append("<p class='footer'>The Shop · Calculated from the current design. Manual entries are included in the totals.</p></main></body></html>")
+        page.Append("<p class='footer'>The Shop 2.0 · Calculated from the current design. Manual entries are included in the totals.</p></main></body></html>")
         Return page.ToString()
     End Function
 

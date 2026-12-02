@@ -8,7 +8,7 @@ Friend Module StartupSplashChecks
         If resource Is Nothing Then Throw New InvalidOperationException("The credited splash artwork was not embedded.")
         Using source = resource
             Dim hash = Convert.ToHexString(SHA256.HashData(source)).ToLowerInvariant()
-            If hash <> "8e6046dfaa23c799d44203608c91aa47bcba3e8b4fa9fdc720457d40bbf15cb8" Then
+            If hash <> "0e74056d5babf2a1f108a2430a942e8ad282fc8fa7d20952edc03c9e82fc13d1" Then
                 Throw New InvalidOperationException("The embedded splash artwork does not match the approved image with both credits.")
             End If
             source.Position = 0

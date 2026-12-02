@@ -1,4 +1,4 @@
-THE SHOP 0.2.19
+THE SHOP 2.0.0
 Shadowrun Third Edition vehicle builder - Rigger 3 Revised
 
 INSTALL
@@ -10,7 +10,7 @@ The default location is %LOCALAPPDATA%\Programs\The Shop. Installation is
 for the current Windows account and does not require administrator rights.
 Start The Shop from its Start menu entry or the final installer screen.
 The credited splash screen appears for six seconds, then the editor opens.
-Updated by NightLife. Original program by James Ojaste.
+Updated by NightLife. Original program by James Ojaste. Tested by Spoon.
 
 UPDATES AND SAVED VEHICLES
 Install a newer package over the existing installation. The installer keeps

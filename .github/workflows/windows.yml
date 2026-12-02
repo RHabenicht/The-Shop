@@ -70,7 +70,7 @@ jobs:
           @"
           The Shop $version displays the credited workshop splash for six seconds before opening the editor.
 
-          Updated by NightLife. Original program by James Ojaste.
+          Updated by NightLife. Original program by James Ojaste. Tested by Spoon.
 
           Windows 10/11 x64. The desktop runtime is included. Extract the ZIP and run The-Shop-Setup-x64.exe.
 

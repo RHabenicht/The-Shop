@@ -140,10 +140,21 @@ Public Module EquipmentCatalog
                 End If
                 If rule.Id = "aim-11r" AndAlso Not (chassis.Category.Contains("Aircraft") OrElse chassis.Category = "Rotor Craft") Then Throw New ArgumentException("AIM-11R missiles can be mounted only on aircraft.")
             End If
+            If item.Active AndAlso rule.Id = "andrews" AndAlso String.IsNullOrWhiteSpace(item.MountId) Then
+                Throw New ArgumentException("An installed ANDREWS requires a medium or larger remote turret on a nuclear-powered vehicle.")
+            End If
+            If item.Active AndAlso rule.Id = "aim-11r" AndAlso Not (chassis.Category.Contains("Aircraft") OrElse chassis.Category = "Rotor Craft") Then
+                Throw New ArgumentException("An installed AIM-11R is restricted to aircraft.")
+            End If
             If item.Active AndAlso rule.Id = "piranha-launcher" Then
                 If Not DesignEnhancements.Has(selections, "medium-launch-control") OrElse Not DesignEnhancements.Has(selections, "internal-missile-storage") Then
                     Throw New ArgumentException("A Piranha launcher requires medium launch control and internal missile mounts.")
                 End If
+            End If
+            If item.Active AndAlso rule.Category = "Piranha ordnance" AndAlso
+                Not payload.Any(Function(candidate) candidate IsNot Nothing AndAlso candidate.Active AndAlso
+                    String.Equals(candidate.CatalogId, "piranha-launcher", StringComparison.OrdinalIgnoreCase)) Then
+                Throw New ArgumentException("Active Piranha ammunition requires an installed Piranha launcher.")
             End If
         Next
         If softwareRating > CLng(pilot) * 2 Then Throw New ArgumentException("Combined active autosoft ratings cannot exceed Pilot × 2.")

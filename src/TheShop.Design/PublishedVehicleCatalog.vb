@@ -39,7 +39,7 @@ Public Module PublishedVehicleCatalog
     Public Function Render(vehicle As PublishedVehicle) As String
         If vehicle Is Nothing Then Throw New ArgumentNullException(NameOf(vehicle))
         Dim page As New StringBuilder("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>")
-        page.Append(WebUtility.HtmlEncode(vehicle.Name)).Append(" — The Shop</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:20px;color:#17202b}table{width:100%;border-collapse:collapse}td{padding:7px;border-bottom:1px solid #ddd}td:first-child{width:40%;font-weight:600}h1{margin-bottom:0}@media print{body{margin:0}tr{break-inside:avoid}}</style></head><body><h1>")
+        page.Append(WebUtility.HtmlEncode(vehicle.Name)).Append(" — The Shop 2.0</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:20px;color:#17202b}table{width:100%;border-collapse:collapse}td{padding:7px;border-bottom:1px solid #ddd}td:first-child{width:40%;font-weight:600}h1{margin-bottom:0}@media print{body{margin:0}tr{break-inside:avoid}}</style></head><body><h1>")
         page.Append(WebUtility.HtmlEncode(vehicle.Name)).Append("</h1><p>Rigger 3 Revised p. ").Append(vehicle.SourcePage).
             Append(" · Published vehicle · ").Append(WebUtility.HtmlEncode(vehicle.Category)).Append("</p><table>")
         For Each rating In vehicle.Ratings
@@ -48,7 +48,7 @@ Public Module PublishedVehicleCatalog
         If vehicle.MaximumDepth.HasValue Then page.Append("<tr><td>Maximum depth</td><td>").Append(vehicle.MaximumDepth).Append(" m</td></tr>")
         page.Append("</table>")
         If Not String.IsNullOrWhiteSpace(vehicle.Features) Then page.Append("<h2>Factory features and source notes</h2><p>").Append(WebUtility.HtmlEncode(vehicle.Features)).Append("</p>")
-        page.Append("<p>Paired ratings, parentheses, People Space and printed dashes are retained. A dash is not a zero price or unrestricted Availability. Factory features are included in the listed vehicle. These published ratings are distinct from a new chassis design.</p><p>The Shop · Updated by NightLife · Original by James Ojaste</p></body></html>")
+        page.Append("<p>Paired ratings, parentheses, People Space and printed dashes are retained. A dash is not a zero price or unrestricted Availability. Factory features are included in the listed vehicle. These published ratings are distinct from a new chassis design.</p><p>The Shop 2.0 · Updated by NightLife · Original by James Ojaste</p></body></html>")
         Return page.ToString()
     End Function
 End Module

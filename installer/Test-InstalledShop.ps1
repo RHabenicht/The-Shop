@@ -26,15 +26,15 @@ function Assert-ApplicationStarts([string]$Path, [string]$WorkingDirectory) {
         do {
             $process.Refresh()
             if ($process.HasExited) { throw "The installed app exited with code $($process.ExitCode)." }
-            if ($process.MainWindowTitle -eq 'The Shop | Starting' -and -not $splashSeen) {
+            if ($process.MainWindowTitle -eq 'The Shop 2.0 | Starting' -and -not $splashSeen) {
                 $splashSeen = $true
                 $splashClock.Start()
             }
-            if ($process.MainWindowTitle -eq 'The Shop | Rigger 3 Revised') { break }
+            if ($process.MainWindowTitle -eq 'The Shop 2.0 | Rigger 3 Revised') { break }
             Start-Sleep -Milliseconds 50
         } while ((Get-Date) -lt $deadline)
         $splashClock.Stop()
-        if ($process.MainWindowTitle -ne 'The Shop | Rigger 3 Revised') { throw 'The installed app did not open its main window.' }
+        if ($process.MainWindowTitle -ne 'The Shop 2.0 | Rigger 3 Revised') { throw 'The installed app did not open its main window.' }
         if (-not $splashSeen) { throw 'The installed application did not show its startup splash.' }
         if ($splashClock.Elapsed.TotalSeconds -lt 5.7 -or $splashClock.Elapsed.TotalSeconds -gt 10) {
             throw "The startup splash lasted $($splashClock.Elapsed.TotalSeconds) observed seconds; expected six seconds."
@@ -61,11 +61,11 @@ function Assert-SplashCanClose([string]$Path, [string]$WorkingDirectory) {
         do {
             $process.Refresh()
             if ($process.HasExited) { throw 'The application exited before its startup splash was observed.' }
-            if ($process.MainWindowTitle -eq 'The Shop | Starting') { break }
-            if ($process.MainWindowTitle -eq 'The Shop | Rigger 3 Revised') { throw 'The splash was skipped during the cancellation test.' }
+            if ($process.MainWindowTitle -eq 'The Shop 2.0 | Starting') { break }
+            if ($process.MainWindowTitle -eq 'The Shop 2.0 | Rigger 3 Revised') { throw 'The splash was skipped during the cancellation test.' }
             Start-Sleep -Milliseconds 50
         } while ((Get-Date) -lt $deadline)
-        if ($process.MainWindowTitle -ne 'The Shop | Starting') { throw 'The splash did not appear for the cancellation test.' }
+        if ($process.MainWindowTitle -ne 'The Shop 2.0 | Starting') { throw 'The splash did not appear for the cancellation test.' }
         if (-not $process.CloseMainWindow()) { throw 'The startup splash did not accept a normal close request.' }
         if (-not $process.WaitForExit(3000)) { throw 'Closing the startup splash left the application running.' }
         if ($process.ExitCode -ne 0) { throw "Closing the startup splash returned code $($process.ExitCode)." }
@@ -83,14 +83,14 @@ $reportPath = [IO.Path]::GetFullPath($Report)
 $outputDirectory = Split-Path $reportPath
 [void][IO.Directory]::CreateDirectory($outputDirectory)
 $temporaryRoot = [IO.Path]::GetTempPath()
-$testRoot = Join-Path $temporaryRoot ('The Shop package test ' + [Guid]::NewGuid().ToString('N'))
+$testRoot = Join-Path $temporaryRoot ('The Shop 2.0 package test ' + [Guid]::NewGuid().ToString('N'))
 $target = Join-Path $testRoot 'Installed application'
 $uninstaller = Join-Path $target 'unins000.exe'
 $app = Join-Path $target 'TheShop.Desktop.exe'
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\TheShop.RHabenicht_is1'
-$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'The Shop\The Shop.lnk'
-if (Test-Path $uninstallKey) { throw 'An existing The Shop installation must not be changed by the package test.' }
-if (Test-Path $shortcut) { throw 'An existing The Shop shortcut must not be changed by the package test.' }
+$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'The Shop 2.0\The Shop 2.0.lnk'
+if (Test-Path $uninstallKey) { throw 'An existing The Shop 2.0 installation must not be changed by the package test.' }
+if (Test-Path $shortcut) { throw 'An existing The Shop 2.0 shortcut must not be changed by the package test.' }
 [void][IO.Directory]::CreateDirectory($testRoot)
 $externalDesign = Join-Path $testRoot 'Saved vehicle.json'
 $internalDesign = Join-Path $target 'My designs\Saved vehicle.json'
@@ -111,8 +111,10 @@ try {
     if (Test-Path (Join-Path $target 'TheShop.Design.exe')) { throw 'The command-line executable was shipped in the desktop installer.' }
     $installedVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $target 'TheShop.Desktop.dll')).ProductVersion.Split('+')[0]
     if ($installedVersion -ne $ExpectedVersion) { throw "Installed version was $installedVersion; expected $ExpectedVersion." }
+    if ([Diagnostics.FileVersionInfo]::GetVersionInfo((Join-Path $target 'TheShop.Desktop.dll')).ProductName -ne 'The Shop 2.0') { throw 'The installed product metadata has the wrong name.' }
     $registration = Get-ItemProperty $uninstallKey
     if ($registration.DisplayVersion -ne $ExpectedVersion) { throw 'Windows uninstall registration has the wrong version.' }
+    if ($registration.DisplayName -notlike 'The Shop 2.0*') { throw 'Windows uninstall registration has the wrong application name.' }
     if ($registration.InstallLocation.TrimEnd('\') -ne $target.TrimEnd('\')) { throw 'Windows uninstall registration has the wrong installation path.' }
     $configuration = Get-Content (Join-Path $target 'TheShop.Desktop.runtimeconfig.json') -Raw | ConvertFrom-Json
     $frameworkNames = @($configuration.runtimeOptions.includedFrameworks | ForEach-Object { $_.name })
@@ -163,7 +165,7 @@ foreach ($file in @($externalDesign, $internalDesign)) {
 }
 $checks.Add('PASS: uninstall removed all installed program files, the Start menu shortcut and Windows registration, and preserved saved vehicle files.')
 $reportLines = @(
-    "The Shop $ExpectedVersion - Windows x64 installer test",
+    "The Shop 2.0 ($ExpectedVersion) - Windows x64 installer test",
     "Completed (UTC): $([DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss'))",
     "Test system: $([Runtime.InteropServices.RuntimeInformation]::OSDescription)",
     'Install lifecycle tests ran on a native GitHub-hosted Windows runner.',

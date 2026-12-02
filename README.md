@@ -1,6 +1,6 @@
-# The Shop
+# The Shop 2.0
 
-The Shop is a vehicle builder for Shadowrun. This project updates James Ojaste’s original Rigger 2 program for Shadowrun Third Edition using **Rigger 3 Revised** and modern Visual Basic .NET.
+The Shop 2.0 is a vehicle builder for Shadowrun. This project updates James Ojaste’s original Rigger 2 program for Shadowrun Third Edition using **Rigger 3 Revised** and modern Visual Basic .NET.
 
 The port can read legacy `.shp` vehicle saves and calculate Rigger 3 Revised stock vehicle costs and remaining cargo and load from entered design values. The component catalog covers 117 chassis and 379 chassis and power plant combinations. Included chassis equipment is displayed and participates in dependencies and mounting without charging its price, space or weight again. Factory arm Strength and torpedo tube counts retain their printed specifications; unspecified torpedo loading methods are not invented. Coverage includes ground vehicles, boats, hovercraft, crewed aircraft, aerial drones, ships, submarines, sea sleds, ground drones, rail vehicles, trailers, and rocket craft. The Windows desktop editor can edit and price catalog-based designs. The Windows workflow builds the installer and verifies installation, startup, repair and uninstall.
 
@@ -22,7 +22,7 @@ At startup, the credited workshop splash screen remains visible for six seconds,
 
 The editor lets you select a chassis and compatible power plant, enter options or modifications, and calculate the design cost and remaining capacity. Open and save use the same stock design JSON format as the command-line calculator. The editor imports legacy `.shp` vehicles and converts their supported selections to revised rules.
 
-For Windows 10/11 x64, download the installer package from [GitHub Releases](../../releases/latest), extract it and run `The-Shop-Setup-x64.exe`. It includes the .NET desktop runtime and installs for the current account without administrator rights. Use the Start menu entry to open The Shop. See [installation instructions](installer/INSTALL.txt) for saved designs, updates and removal.
+For Windows 10/11 x64, download the installer package from [GitHub Releases](../../releases/latest), extract it and run `The-Shop-2.0-Setup-x64.exe`. It includes the .NET desktop runtime and installs for the current account without administrator rights. Use the Start menu entry to open The Shop 2.0. See [installation instructions](installer/INSTALL.txt) for saved designs, updates and removal.
 
 To run the editor from source on Windows, use the .NET 10 SDK:
 

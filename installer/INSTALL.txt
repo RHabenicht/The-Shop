@@ -1,27 +1,27 @@
-THE SHOP 2.0.0
+THE SHOP 2.0 (version 2.0.1)
 Shadowrun Third Edition vehicle builder - Rigger 3 Revised
 
 INSTALL
-Run The-Shop-Setup-x64.exe on 64-bit Windows 10 or Windows 11.
+Run The-Shop-2.0-Setup-x64.exe on 64-bit Windows 10 or Windows 11.
 The installer includes the .NET desktop runtime. No separate runtime or
 development tools are required.
 
-The default location is %LOCALAPPDATA%\Programs\The Shop. Installation is
+The default location is %LOCALAPPDATA%\Programs\The Shop 2.0. Installation is
 for the current Windows account and does not require administrator rights.
-Start The Shop from its Start menu entry or the final installer screen.
+Start The Shop 2.0 from its Start menu entry or the final installer screen.
 The credited splash screen appears for six seconds, then the editor opens.
 Updated by NightLife. Original program by James Ojaste. Tested by Spoon.
 
 UPDATES AND SAVED VEHICLES
 Install a newer package over the existing installation. The installer keeps
-the same application identity and remembers the installation location.
+the same application identity and remembers the previous installation location.
 Save vehicle designs and exported sheets in Documents or another folder of
 your choice. Designs use JSON; original Shop vehicles can be imported from
 .shp files. Obsolete Rigger 2 selections are removed or replaced during
 conversion. Review the conversion notes before saving the revised design.
 
 UNINSTALL
-Open Windows Settings > Apps, select The Shop, and choose Uninstall.
+Open Windows Settings > Apps, select The Shop 2.0, and choose Uninstall.
 Saved vehicle designs and exported sheets are not installer-owned files
 and are preserved. Reinstalling the package can restore missing program
 files without changing saved designs.

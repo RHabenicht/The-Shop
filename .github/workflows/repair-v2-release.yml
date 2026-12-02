@@ -1,0 +1,60 @@
+name: Repair v2.0.0 installer release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  republish:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download the native-Windows-tested installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download 46891918091 --name The-Shop-2.0-Windows-x64 --dir tested
+          if ($LASTEXITCODE -ne 0) { throw 'Tested artifact download failed.' }
+          $exe = 'tested/The-Shop-2.0-Setup-x64.exe'
+          $expected = 'cf1f5145eb256893cb6f2e50d0e84cb35945314bb241301bf122e36f61f1f7e2'
+          $actual = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Unexpected installer: $actual" }
+          $image = (Get-FileHash src/TheShop.Desktop/Assets/splash.png -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($image -ne '48dfa405d6ed46011c618aa98e60bba417312e5e899c2d20c0514e50bc1199b5') { throw "Unexpected splash: $image" }
+          if (-not ((Get-Content tested/Installer-Test-Report.txt -Raw) -match '6.387')) { throw 'Windows installation report missing.' }
+      - name: Replace public release files and align tag
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = 'v2.0.0'
+          $exe = 'tested/The-Shop-2.0-Setup-x64.exe'
+          Copy-Item $exe 'tested/The-Shop-Setup-x64.exe'
+          $zip = 'tested/The-Shop-2.0.0-Windows-x64-Installer.zip'
+          Compress-Archive -Path $exe,'tested/INSTALL.txt','tested/Installer-Test-Report.txt','tested/SHA256SUMS.txt' -DestinationPath $zip
+          @"
+          The Shop 2.0 ($tag) displays the credited workshop splash for six seconds before opening the editor.
+
+          Updated by NightLife. Original program by James Ojaste. Tested by Spoon. Updated with permission from James Ojaste.
+
+          Windows 10/11 x64. The desktop runtime is included. Download and run The-Shop-2.0-Setup-x64.exe, or extract the ZIP first. The-Shop-Setup-x64.exe is the same tested installer under the previous download name.
+
+          Verified on native Windows: rules audit, embedded artwork identity, editor and file tests, installation, six-second startup and editor transition, early close, repair, saved-file preservation, and uninstall.
+          "@ | Set-Content 'tested/Release-Notes.txt' -Encoding utf8NoBOM
+          gh release upload $tag $exe 'tested/The-Shop-Setup-x64.exe' $zip --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Release upload failed.' }
+          gh release edit $tag --title 'The Shop 2.0 (2.0.0)' --notes-file 'tested/Release-Notes.txt'
+          if ($LASTEXITCODE -ne 0) { throw 'Release notes update failed.' }
+          git tag -f $tag $env:GITHUB_SHA
+          git push origin "+refs/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { throw 'Release tag update failed.' }
+          gh release view $tag --json url,assets
+          if ($LASTEXITCODE -ne 0) { throw 'Release verification failed.' }

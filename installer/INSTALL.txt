@@ -1,4 +1,4 @@
-THE SHOP 2.0 (version 2.0.1)
+THE SHOP 2.0 (version 2.0.0)
 Shadowrun Third Edition vehicle builder - Rigger 3 Revised
 
 INSTALL

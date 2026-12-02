@@ -1,7 +1,7 @@
 [Setup]
 AppId=TheShop.RHabenicht
 AppName=The Shop 2.0
-AppVersion=2.0.1
+AppVersion=2.0.0
 DefaultDirName={localappdata}\Programs\The Shop 2.0
 DefaultGroupName=The Shop 2.0
 UsePreviousGroup=no

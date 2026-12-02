@@ -145,6 +145,11 @@ Public Module EquipmentCatalog
                     Throw New ArgumentException("A Piranha launcher requires medium launch control and internal missile mounts.")
                 End If
             End If
+            If item.Active AndAlso rule.Category = "Piranha ordnance" AndAlso
+                Not payload.Any(Function(candidate) candidate IsNot Nothing AndAlso candidate.Active AndAlso
+                    String.Equals(candidate.CatalogId, "piranha-launcher", StringComparison.OrdinalIgnoreCase)) Then
+                Throw New ArgumentException("Active Piranha ammunition requires an installed Piranha launcher.")
+            End If
         Next
         If softwareRating > CLng(pilot) * 2 Then Throw New ArgumentException("Combined active autosoft ratings cannot exceed Pilot × 2.")
     End Sub

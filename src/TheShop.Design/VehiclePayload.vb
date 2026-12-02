@@ -125,7 +125,7 @@ Public Module VehiclePayload
             For Each setting In design.EquipmentSettings
                 If setting Is Nothing OrElse setting.Rating < 1 OrElse setting.Instance < 1 Then Throw New ArgumentException("Equipment settings require a positive instance and rating.")
                 Dim id = setting.Component
-                Dim target = If(id = "Arm strength", "mechanical-arm", If(id = "Recoil", If(setting.Target, "").ToLowerInvariant(), "power-amplifier"))
+                Dim target = If(id = "Arm strength", "mechanical-arm", If(id = "Recoil", If(setting.Target, "").ToLowerInvariant(), If(setting.Target, "").Trim()))
                 If id <> "Arm strength" AndAlso id <> "Recoil" AndAlso id <> "Amplifier" Then Throw New ArgumentException("Choose Arm strength, Recoil or Amplifier.")
                 If Not configured.Add(id & ":" & target & ":" & setting.Instance) Then Throw New ArgumentException("An equipment instance has repeated settings.")
                 If id = "Arm strength" OrElse id = "Recoil" Then

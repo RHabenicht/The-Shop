@@ -113,6 +113,31 @@ Module Program
                 d.EquipmentSettings = New List(Of EquipmentSetting) From {New EquipmentSetting With {.Component = "Recoil", .Target = "external-fixed-firmpoint", .Rating = 4}}
                 d.Calculate(catalog)
             End Sub)
+            Test("individual amplifiers are unique by target and instance", Sub()
+                Dim d = Van()
+                Dim baseline = d.Calculate(catalog).Totals
+                d.EquipmentSettings = New List(Of EquipmentSetting) From {
+                    New EquipmentSetting With {.Component = "Amplifier", .Target = "Radio", .Rating = 2},
+                    New EquipmentSetting With {.Component = "Amplifier", .Target = "Sensor", .Rating = 3}}
+                Dim r = d.Calculate(catalog)
+                Equal(r.Totals.DesignPoints, baseline.DesignPoints + 25D, "Two different devices")
+                Equal(r.Totals.LoadRemainingKg, baseline.LoadRemainingKg - 5D, "Amplifier load")
+                d.EquipmentSettings(1).Target = " radio "
+                Reject(Sub() d.Calculate(catalog))
+                d.EquipmentSettings(1).Instance = 2
+                d.Calculate(catalog)
+            End Sub)
+            Test("individual-only retrofit totals appear in the exported sheet", Sub()
+                Dim d = Van()
+                d.EquipmentSettings = New List(Of EquipmentSetting) From {
+                    New EquipmentSetting With {.Component = "Amplifier", .Target = "Radio", .Rating = 2, .Retrofit = True}}
+                Dim r = d.Calculate(catalog)
+                Equal(r.RetrofitListPartsCostNuyen, 500D, "Individual list parts")
+                Equal(r.RetrofitPartsCostNuyen.Value, 750D, "Individual street parts")
+                Dim sheet = VehicleSheet.Render(d, catalog)
+                Equal(sheet.Contains("Installed retrofit list parts total"), True, "List total displayed")
+                Equal(sheet.Contains("Installed retrofit street parts total"), True, "Street total displayed")
+            End Sub)
             Test("null selection rejects with a validation error", Sub()
                 Dim d = Van()
                 d.CatalogModifications = New List(Of ModificationSelection) From {Nothing}
@@ -138,6 +163,11 @@ Module Program
                 Dim days = Math.Max(2D, Math.Ceiling(r.Totals.BaseCostNuyen / 20000D))
                 Equal(r.Availability.Rating, days + 4D, "Availability target")
                 Equal(r.Availability.BaseDays, days, "Acquisition time")
+            End Sub)
+            Test("installed retrofit inherits fin-drive Availability modifier", Sub()
+                Dim d As New StockDesign With {.ChassisId = "skiff", .PowerPlantId = "diesel", .AvailabilityClass = VehicleAvailabilityClass.Standard, .CatalogModifications = Choices(("fin-drive", 1)), .InstalledRetrofits = Choices(("anti-theft-electric-system", 1))}
+                Dim r = d.Calculate(catalog)
+                Equal(r.InstalledRetrofits.Single().Quote.Availability, $"{r.Availability.Rating} / {r.Availability.BaseDays} days", "Inherited Availability")
             End Sub)
             Test("vehicle-dependent retrofit prices inherit the vehicle SI, p.124", Sub()
                 Dim d = Van()

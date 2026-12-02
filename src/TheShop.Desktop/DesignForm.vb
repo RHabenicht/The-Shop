@@ -39,6 +39,7 @@ Public NotInheritable Class DesignForm
     Private auxiliaryPowerPlantId As String
     Private legacyReference As JsonElement?
     Private legacyImportNotes As List(Of String)
+    Private savedSnapshot As String
     Private ReadOnly additions As New DataGridView With {
         .Name = "additions",
         .Dock = DockStyle.Fill,
@@ -144,6 +145,11 @@ Public NotInheritable Class DesignForm
         chassisBox.DataSource = catalog.ToArray()
     End Sub
 
+    Protected Overrides Sub OnLoad(e As EventArgs)
+        MyBase.OnLoad(e)
+        If savedSnapshot Is Nothing Then savedSnapshot = JsonSerializer.Serialize(ReadDesign(), jsonOptions)
+    End Sub
+
     Private Shared Sub AddField(panel As TableLayoutPanel, caption As String, input As Control, column As Integer, row As Integer)
         panel.Controls.Add(New Label With {.Text = caption, .AutoSize = True, .Anchor = AnchorStyles.Left}, column, row)
         panel.Controls.Add(input, column + 1, row)
@@ -194,7 +200,7 @@ Public NotInheritable Class DesignForm
     End Sub
 
     Friend Function ReadDesign() As StockDesign
-        additions.EndEdit()
+        If additions.IsCurrentCellInEditMode AndAlso Not additions.EndEdit() Then Throw New ArgumentException("Correct the current design grid entry before continuing.")
         Dim design As New StockDesign With {
             .ChassisId = DirectCast(chassisBox.SelectedItem, StockChassis).Id,
             .PowerPlantId = DirectCast(powerPlantBox.SelectedItem, StockPowerPlant).Id,
@@ -285,7 +291,7 @@ Public NotInheritable Class DesignForm
         If result.AppliedModifications IsNot Nothing Then
             totals.Text &= Environment.NewLine & $"{result.AppliedModifications.Count} catalog modifications applied."
         End If
-        If result.InstalledRetrofits IsNot Nothing Then
+        If result.InstalledRetrofits IsNot Nothing OrElse result.ConfiguredRetrofitListCost > 0D Then
             totals.Text &= Environment.NewLine & $"Installed retrofit list parts ¥{result.RetrofitListPartsCostNuyen:N2}"
             totals.Text &= Environment.NewLine & If(result.RetrofitPartsCostNuyen.HasValue,
                 $"Installed retrofit street parts ¥{result.RetrofitPartsCostNuyen.GetValueOrDefault():N2}",
@@ -481,6 +487,7 @@ Public NotInheritable Class DesignForm
     Private Sub OpenDesign(sender As Object, e As EventArgs)
         Using dialog As New OpenFileDialog With {.Filter = "The Shop design (*.json)|*.json"}
             If dialog.ShowDialog(Me) <> DialogResult.OK Then Return
+            If Not ConfirmDiscardOrSave() Then Return
             Try
                 LoadDesignFile(dialog.FileName)
             Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse
@@ -491,24 +498,58 @@ Public NotInheritable Class DesignForm
     End Sub
 
     Private Sub SaveDesign(sender As Object, e As EventArgs)
+        SaveCurrentDesign()
+    End Sub
+
+    Friend Function HasUnsavedChanges() As Boolean
+        Try
+            Return Not String.Equals(savedSnapshot, JsonSerializer.Serialize(ReadDesign(), jsonOptions), StringComparison.Ordinal)
+        Catch ex As Exception When TypeOf ex Is ArgumentException OrElse TypeOf ex Is OverflowException
+            ' Invalid in-progress input must not be discarded without confirmation.
+            Return True
+        End Try
+    End Function
+
+    Private Function ConfirmDiscardOrSave() As Boolean
+        If Not HasUnsavedChanges() Then Return True
+        Select Case MessageBox.Show(Me, "Save changes to the current vehicle design before continuing?", Text,
+                                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3)
+            Case DialogResult.Yes
+                Return SaveCurrentDesign()
+            Case DialogResult.No
+                Return True
+            Case Else
+                Return False
+        End Select
+    End Function
+
+    Protected Overrides Sub OnFormClosing(e As FormClosingEventArgs)
+        MyBase.OnFormClosing(e)
+        If Not e.Cancel AndAlso e.CloseReason = CloseReason.UserClosing AndAlso Not ConfirmDiscardOrSave() Then e.Cancel = True
+    End Sub
+
+    Private Function SaveCurrentDesign() As Boolean
         Try
             Dim design = ReadDesign()
             Dim result = design.Calculate(catalog)
             Using dialog As New SaveFileDialog With {.Filter = "The Shop design (*.json)|*.json", .DefaultExt = "json"}
-                If dialog.ShowDialog(Me) <> DialogResult.OK Then Return
+                If dialog.ShowDialog(Me) <> DialogResult.OK Then Return False
                 WriteDesignFile(dialog.FileName, design)
                 ShowTotals(result)
+                Return True
             End Using
         Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse
                                    TypeOf ex Is ArgumentException OrElse TypeOf ex Is OverflowException
             ShowError(ex)
+            Return False
         End Try
-    End Sub
+    End Function
 
     Friend Sub LoadDesignFile(source As String)
         Dim design = JsonSerializer.Deserialize(Of StockDesign)(File.ReadAllText(source), jsonOptions)
         If design Is Nothing Then Throw New JsonException("Expected a stock vehicle design object.")
         DisplayDesign(design)
+        savedSnapshot = JsonSerializer.Serialize(ReadDesign(), jsonOptions)
     End Sub
 
     Private Sub DisplayDesign(design As StockDesign)
@@ -551,11 +592,12 @@ Public NotInheritable Class DesignForm
                 Dim message = $"Start a new Rigger 3 Revised design using {components.Chassis.Name} / {components.Plant.Name}." &
                     Environment.NewLine & source &
                     Environment.NewLine & "The original values are kept for reference. Recognized modifications are repriced under the revised rules; review the import notes."
-                If ShowLegacyReference(reference, message) = DialogResult.OK Then
+                If ShowLegacyReference(reference, message) = DialogResult.OK AndAlso ConfirmDiscardOrSave() Then
                     StartLegacyDesign(reference)
                 End If
             Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse
-                                       TypeOf ex Is FormatException OrElse TypeOf ex Is MalformedLineException
+                                       TypeOf ex Is FormatException OrElse TypeOf ex Is MalformedLineException OrElse
+                                       TypeOf ex Is ArgumentException OrElse TypeOf ex Is OverflowException
                 ShowError(ex)
             End Try
         End Using
@@ -606,8 +648,10 @@ Public NotInheritable Class DesignForm
     Friend Sub WriteDesignFile(destination As String, design As StockDesign)
         Dim tempPath = Path.Combine(Path.GetDirectoryName(destination), $".the-shop-{Guid.NewGuid():N}.tmp")
         Try
-            File.WriteAllText(tempPath, JsonSerializer.Serialize(design, jsonOptions))
+            Dim snapshot = JsonSerializer.Serialize(design, jsonOptions)
+            File.WriteAllText(tempPath, snapshot)
             File.Move(tempPath, destination, overwrite:=True)
+            savedSnapshot = snapshot
         Finally
             File.Delete(tempPath)
         End Try

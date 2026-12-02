@@ -155,6 +155,8 @@ Public Module VehicleSheet
                 Row(page, item.Name & " installation", $"Rigger 3 Revised p. {item.Quote.SourcePage}; {item.Quote.EquipmentRequired}; {item.Quote.InstallationTest}" &
                     If(item.Quote.InstallationBaseHours.HasValue, $"; base {item.Quote.InstallationBaseHours:0.##} hours before Installation Test successes", ""))
             Next
+        End If
+        If result.InstalledRetrofits IsNot Nothing OrElse result.ConfiguredRetrofitListCost > 0D Then
             Row(page, "Installed retrofit list parts total", "¥" & Number(result.RetrofitListPartsCostNuyen))
             Row(page, "Installed retrofit street parts total", If(result.RetrofitPartsCostNuyen.HasValue,
                 "¥" & Number(result.RetrofitPartsCostNuyen), "Pending GM review (unlisted Street Index)"))

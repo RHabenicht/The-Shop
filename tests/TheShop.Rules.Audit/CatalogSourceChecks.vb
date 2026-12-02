@@ -92,6 +92,24 @@ Public Module CatalogSourceChecks
             Dim p = EquipmentCatalog.CreatePayload("harpoons", quantity:=2)
             Check(p.UnitWeightKg * p.Quantity = 40D AndAlso p.UnitCostNuyen * p.Quantity = 500D, "Two ten-round packs")
         End Sub)
+        test("Piranha ammunition requires its specialized launcher when active, p. 89", Sub()
+            Dim missile = EquipmentCatalog.CreatePayload("piranha-missile-he")
+            missile.Active = True
+            Dim d As New StockDesign With {.ChassisId = "attack-submarine", .PowerPlantId = "diesel",
+                .CatalogModifications = New List(Of ModificationSelection) From {
+                    New ModificationSelection With {.Id = "medium-launch-control", .Quantity = 1},
+                    New ModificationSelection With {.Id = "internal-missile-storage", .Quantity = 1}},
+                .Payload = New List(Of VehiclePayloadItem) From {missile}}
+            Reject(Sub() d.Calculate(catalog))
+            Dim launcher = EquipmentCatalog.CreatePayload("piranha-launcher")
+            launcher.Active = True
+            d.Payload.Add(launcher)
+            d.Calculate(catalog)
+            launcher.Active = False
+            Reject(Sub() d.Calculate(catalog))
+            missile.Active = False
+            d.Calculate(catalog)
+        End Sub)
         test("Software and deck rating formulas, pp. 98–101", Sub()
             Dim q = EquipmentCatalog.Quote("clearsight", 3)
             Check(q.MemoryMp = 54D AndAlso q.ListCostNuyen = 13500D, "Rating squared × 6; ¥250/Mp")

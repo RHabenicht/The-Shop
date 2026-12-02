@@ -106,17 +106,17 @@ Public NotInheritable Class StockDesign
         Dim equipmentStreet = EquipmentCatalog.StreetCost(Payload)
         totals.StreetCostNuyen = (totals.BaseCostNuyen - equipmentList) * design.StreetIndex + equipmentStreet
         Dim originalCargo = totals.CargoRemaining + payloadAdditions.Take(If(Payload?.Count, 0)).Sum(Function(item) item.CargoConsumed)
-        Dim retrofits = RetrofitCatalog.Apply(retrofitSelections, designSelections, chassis, powerPlant, ratings, totals, validationCargo, validationLoad, modifiedRatings,
-                                              design.StreetIndex, If(EffectiveClass().HasValue, VehicleAvailability.Calculate(EffectiveClass().Value, totals.BaseCostNuyen), Nothing), originalCargo, priorAdditions)
-        EquipmentCatalog.ValidateActive(Payload, chassis, powerPlant, StockCatalog.FactoryMountSelections(chassis).
-            Concat(RetrofitCatalog.CombinedSelections(designSelections, retrofitSelections)).ToArray(), modifiedRatings)
-        Dim externalCargo = If(retrofits?.Sum(Function(item) item.Quote.ExternalCargoCapacity), 0D)
         Dim resolvedClass = EffectiveClass()
         Dim availability = If(resolvedClass.HasValue, VehicleAvailability.Calculate(resolvedClass.Value, totals.BaseCostNuyen), Nothing)
         If availability IsNot Nothing AndAlso DesignEnhancements.Has(CatalogModifications, "fin-drive") Then
             availability.Rating += 4D
             availability.PlayerAccessible = availability.Rating <= 30D
         End If
+        Dim retrofits = RetrofitCatalog.Apply(retrofitSelections, designSelections, chassis, powerPlant, ratings, totals, validationCargo, validationLoad, modifiedRatings,
+                                              design.StreetIndex, availability, originalCargo, priorAdditions)
+        EquipmentCatalog.ValidateActive(Payload, chassis, powerPlant, StockCatalog.FactoryMountSelections(chassis).
+            Concat(RetrofitCatalog.CombinedSelections(designSelections, retrofitSelections)).ToArray(), modifiedRatings)
+        Dim externalCargo = If(retrofits?.Sum(Function(item) item.Quote.ExternalCargoCapacity), 0D)
         Return New StockDesignResult With {
             .ChassisId = chassis.Id, .PowerPlantId = powerPlant.Id, .Totals = totals, .UpgradedRatings = ratings,
             .AppliedModifications = modifications, .ModifiedRatings = modifiedRatings, .InstalledRetrofits = retrofits, .AuxiliaryEngine = AuxiliaryEngine.Ratings(auxiliary),

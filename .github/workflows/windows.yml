@@ -74,7 +74,7 @@ jobs:
 
           Windows 10/11 x64. The desktop runtime is included. Extract the ZIP and run The-Shop-Setup-x64.exe.
 
-          Verified on native Windows: 653 rules audit cases, embedded artwork identity, editor and file tests, installation, six-second startup and editor transition, early close, repair, saved-file preservation, and uninstall.
+          Verified on native Windows: 657 rules audit cases, embedded artwork identity, editor and file tests, installation, six-second startup and editor transition, early close, repair, saved-file preservation, and uninstall.
           "@ | Set-Content installer-output/Release-Notes.txt -Encoding utf8NoBOM
           gh release create $tag installer-output/The-Shop-Setup-x64.exe $archive --target $env:RELEASE_COMMIT --title "The Shop $version" --notes-file installer-output/Release-Notes.txt
           if ($LASTEXITCODE -ne 0) { throw "GitHub release publishing failed with code $LASTEXITCODE." }

@@ -22,6 +22,13 @@ Module Program
                 editor.Show()
                 Application.DoEvents()
 
+                Require(Not editor.HasUnsavedChanges(), "A new untouched editor must not be dirty.")
+                Dim priceOverride = FindControl(Of TextBox)(editor, "streetIndex")
+                priceOverride.Text = "invalid"
+                Require(editor.HasUnsavedChanges(), "Invalid unsaved input must not be silently discarded.")
+                priceOverride.Clear()
+                Require(Not editor.HasUnsavedChanges(), "Reverting an edit should restore the clean state.")
+
                 Dim chassis = FindControl(Of ComboBox)(editor, "chassisBox")
                 Dim powerPlant = FindControl(Of ComboBox)(editor, "powerPlantBox")
                 chassis.SelectedIndex = chassis.Items.Cast(Of StockChassis)().ToList().
@@ -40,7 +47,9 @@ Module Program
                 Require(totals.Text.Contains("Base ¥2,800.00") AndAlso totals.Text.Contains("Street ¥5,600.00") AndAlso
                         totals.Text.Contains("3 CF") AndAlso totals.Text.Contains("15 kg"), totals.Text)
 
+                Require(editor.HasUnsavedChanges(), "Editing vehicle fields and payload must mark the design unsaved.")
                 editor.WriteDesignFile(destination, editor.ReadDesign())
+                Require(Not editor.HasUnsavedChanges(), "A successful save must mark the design clean.")
                 editor.WriteDesignFile(destination, editor.ReadDesign())
                 Dim saved = JsonSerializer.Deserialize(Of StockDesign)(File.ReadAllText(destination))
                 Require(saved.ChassisId = "sand-buggy" AndAlso saved.PowerPlantId = "gasoline" AndAlso
@@ -49,6 +58,7 @@ Module Program
                 chassis.SelectedIndex = 0
                 grid.Rows.Clear()
                 editor.LoadDesignFile(destination)
+                Require(Not editor.HasUnsavedChanges(), "Opening a saved vehicle must mark the design clean.")
                 Dim reopened = editor.ReadDesign()
                 Require(reopened.ChassisId = "sand-buggy" AndAlso reopened.PowerPlantId = "gasoline" AndAlso
                         reopened.StreetIndex.GetValueOrDefault() = 2D AndAlso reopened.Additions.Single().LoadConsumedKg = 25D AndAlso
@@ -791,6 +801,9 @@ Module Program
                         "External mounts should store separate cargo capacity and report the loaded Handling modifier.")
                 Require(JsonSerializer.Serialize(externalCargoResult).Contains("""ExternalCargoCapacity"":12"),
                         "Stock calculator results should serialize new value-type fields for the command-line entry point.")
+                File.WriteAllText(destination, "{""ChassisId"":""van"",""PowerPlantId"":""gasoline"",""EquipmentSettings"":[{""Component"":""Amplifier"",""Target"":""Radio"",""Rating"":2,""Retrofit"":true}]}")
+                editor.LoadDesignFile(destination)
+                Require(totals.Text.Contains("Installed retrofit list parts ¥500.00") AndAlso totals.Text.Contains("Installed retrofit street parts ¥750.00"), "Individual-only retrofit costs must appear in desktop totals.")
                 Console.WriteLine("Windows editor passed component selection, calculation, save, overwrite, and reopen for ground, marine, aircraft, submarine, and unpowered designs.")
             End Using
         Finally

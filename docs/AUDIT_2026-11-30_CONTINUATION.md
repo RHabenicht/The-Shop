@@ -30,3 +30,5 @@ The Piranha launcher active-vs-cargo prerequisite distinction is deliberately un
 ## Follow-up validation (2 December 2026)
 
 The candidate changes were applied to a clean checkout of revision `6918360`. The .NET 10.0.404 rules audit passed with 656 cases. A further Rigger 3 Revised p. 89 check found that active Piranha ammunition could be accepted without an installed Piranha launcher. A new rule rejects that case while permitting inactive ammunition carried as cargo. The audit now passes 657 cases. The Windows editor and installer checks remain subject to the 0.2.19 GitHub Actions run; interactive Save/Discard/Cancel paths remain to be verified on Windows.
+
+An additional platform check on pp. 88 and 91 found that active ANDREWS and AIM-11R entries without a mount could bypass their installed-weapon restrictions. Installed ANDREWS now requires its mount (which is separately checked for turret size and nuclear power); active AIM-11R remains aircraft-only. Inactive ordnance may still be carried as cargo. The rules audit is 658 cases after this correction.

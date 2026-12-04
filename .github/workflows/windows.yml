@@ -24,7 +24,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
       - name: Publish self-contained Windows x64 build
@@ -82,7 +82,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "The published release could not be verified." }
       - name: Upload tested installer
         if: github.event_name == 'pull_request' && !github.event.pull_request.draft && !startsWith(github.head_ref, 'release/')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 1
           name: The-Shop-2.0-Windows-x64
@@ -94,7 +94,7 @@ jobs:
           if-no-files-found: error
       - name: Upload installer diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           retention-days: 1
           name: The-Shop-Installer-Diagnostics

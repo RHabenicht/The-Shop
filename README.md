@@ -1,133 +1,215 @@
 # The Shop 2.0
 
-The Shop 2.0 is a vehicle builder for Shadowrun. This project updates James Ojasteâ€™s original Rigger 2 program for Shadowrun Third Edition using **Rigger 3 Revised** and modern Visual Basic .NET. Updated with permission from James Ojaste.
+The Shop 2.0 is a vehicle and drone builder for *Shadowrun Third Edition*. As you change a design, you can check its cost and carrying capacity under the rules in *Rigger 3 Revised*. When you’re ready, print a vehicle sheet for your gamemaster (GM).
 
-The port can read legacy `.shp` vehicle saves and calculate Rigger 3 Revised stock vehicle costs and remaining cargo and load from entered design values. The component catalog covers 117 chassis and 379 chassis and power plant combinations. Included chassis equipment is displayed and participates in dependencies and mounting without charging its price, space or weight again. Factory arm Strength and torpedo tube counts retain their printed specifications; unspecified torpedo loading methods are not invented. Coverage includes ground vehicles, boats, hovercraft, crewed aircraft, aerial drones, ships, submarines, sea sleds, ground drones, rail vehicles, trailers, and rocket craft. The Windows desktop editor can edit and price catalog-based designs. The Windows workflow builds the installer and verifies installation, startup, repair and uninstall.
+NightLife updated the program with permission from James Ojaste, who wrote the original *Rigger 2* version of The Shop. Spoon tested the update.
 
-## Revised equipment and published vehicles
+## Install on Windows
 
-**Payload / equipmentâ€¦ â†’ Equipment catalogâ€¦** supplies 71 named equipment entries from *Rigger 3 Revised*, pp. 90â€“101. Entries retain printed sale units, weights, prices, Availability, Legality and source references. Ammunition sold in packs of ten keeps the pack price and pack mass. Rating-based deck accessories and autosofts calculate their printed formulas. Cyberware and the unpriced SCRE entry are references. Select **Installed / active** for autosofts to enforce the interpretation-system prerequisite, individual Pilot limit and combined Pilot Ã— 2 limit. Performance Profile also records the vehicle model.
+Download **The Shop 2.0, version 2.0.0**, for 64-bit Windows 10 or 11 from [GitHub][installer] or [SourceForge][mirror]. Run `The-Shop-2.0-Setup-x64.exe`. If you prefer the [GitHub ZIP package][zip], extract it first. It includes the same installer along with instructions, the Windows test report and a SHA-256 checksum.
 
-Saved catalog payloads keep their source ID and rating. Calculations resolve current catalog values rather than trusting copied names, weights or prices. Equipment uses its own printed Street Index. A printed dash keeps the total street price pending GM review until an equipment SI override is supplied. Weapon assignments use the printed class and numbered mounts; Kingfishers fit two per heavy missile slot or torpedo tube (p. 91).
+Setup includes the .NET desktop runtime and installs The Shop 2.0 for your Windows account without administrator rights. Open the program from the Start menu. The workshop image and credits appear for six seconds before the editor opens. You can use it offline.
 
-**Vehicle catalogâ€¦** lists all 192 published vehicle and drone variants on pp. 158â€“193, with search and HTML sheet export. Printed paired ratings, parentheses, People Space, units, list prices and dashes are preserved. These are reference sheets; the chassis editor remains the workflow for constructing and changing a design.
+To update an existing installation, run Setup again. It remembers the previous folder. See the [installation instructions][install-notes] for help with repairs or removal.
 
-**Workspacesâ€¦** reserves the workspace CF and load on pp. 119â€“120, including technician/patient allocations, magical workspaces, miscellaneous objects and the Body-based vehicle/aircraft formulas. Dwarf-only and troll sizes are available. Vehicle workspace load uses the maximum Body weight from p. 62; miscellaneous space records actual object mass. Tools and facility equipment are separate catalog choices. Record a given allocation once, either here or in its existing People Space catalog entry.
+## Build your first vehicle
 
-These additions are included in the 0.2.18 Windows installer.
+Select **SUV** under **Chassis** and **Diesel** under **Power plant**. Set **Availability class** to **Standard**, leave the other fields at their defaults and choose **Calculate**. The SUV costs 105 Design Points (DP), or ¥10,500. It has room for 18 CF of cargo and can carry up to 1,000 kg. Cargo Factor (CF) measures space. Load measures weight.
 
-## Windows desktop
+Suppose you need another 1 CF. Open **Design upgrades…** and enter `5` beside **Cargo +0.2 CF (1 DP)**. Choose **Apply**, then **Calculate**. The SUV now has 19 CF and costs ¥11,000. It can still carry 1,000 kg.
 
-At startup, the credited workshop splash screen remains visible for six seconds, then opens the editor. The artwork credits the update to NightLife and the original program to James Ojaste. The image is embedded, so it is available offline after installation.
+Use **Catalog mods…** for fittings built into the vehicle and **Payload / equipment…** for what it carries. If you’re adding parts to a finished design, use **Retrofit quote…**. The sheet prices those parts separately.
 
-The editor lets you select a chassis and compatible power plant, enter options or modifications, and calculate the design cost and remaining capacity. Open and save use the same stock design JSON format as the command-line calculator. The editor imports legacy `.shp` vehicles and converts their supported selections to revised rules.
+Enter a **Vehicle name** and choose **Save design…**. Keep the JSON file so you can return to it with **Open design…**. For the GM’s copy, choose **Export HTML…** and open the sheet in a browser. Print it or choose **Save as PDF** in the print dialog.
 
-For Windows 10/11 x64, download the installer package from [GitHub Releases](../../releases/latest), extract it and run `The-Shop-2.0-Setup-x64.exe`. It includes the .NET desktop runtime and installs for the current account without administrator rights. Use the Start menu entry to open The Shop 2.0. See [installation instructions](installer/INSTALL.txt) for saved designs, updates and removal.
+If the book lists a dash for an item’s Street Index, you can hand the sheet to the GM with the street price pending. For a customized engine, leave **Permanent engine Stress** blank until the GM resolves the secret reliability test.
 
-To run the editor from source on Windows, use the .NET 10 SDK:
+### Look up a vehicle from the book
+
+Open **Vehicle catalog…** to search the 192 published vehicle and drone variants on pp. 158–193. Choose **Export vehicle sheet…** to print a copy from your browser. These sheets keep the book’s paired ratings, parentheses, People Space, units, list prices and dashes. They’re read-only. To build a version you can change, start with a chassis in the main editor.
+
+### Open a vehicle from the original Shop
+
+Choose **Import .shp…** and select a file from the original Shop. The importer accepts the `Shop v1.40` header. Check the proposed chassis and power plant before choosing **Start new design**. If the names don’t identify a single combination, the importer uses your current selections. In that case, you can cancel, change the selections and reopen the file.
+
+Save the converted design as JSON. **Legacy reference…** keeps the original entries and markups with it. The conversion notes also appear on the printed sheet. *Rigger 3 Revised* supersedes *Rigger 2* throughout the active design.
+
+<details>
+<summary>What carries over from a .shp file</summary>
+
+The importer recognizes all 128 standard option names in the original archive. It checks related choices together, regardless of their order in the save file. If a group fails a revised requirement, the notes explain what was excluded. Unrelated choices can still carry over.
+
+The importer converts older units and options recorded as switches at level zero. It recalculates sensor increases, control allocations, seating and turret variants. Tires, amplifiers, arm enhancements and recoil settings for individual mounts use the same rules as a new design. A convertible top costs nothing at manufacture, has a retrofit price and requires a roll bar with a ring mount (p. 150).
+
+Some old records lack a detail the revised rules require. A patient count doesn’t give the clinic’s rating, for instance, and the space reserved for a drone rack doesn’t identify the drone’s Body. Check the notes and choose the revised equipment once you know those values.
+
+The importer discards the old combined engine budget and recalculates prices for Luxury vehicles and Medical or NonCombat specialties. Obsolete rules, homebrew options, unrecognized entries and the old Unusual and Special markups remain only in the import history.
+
+</details>
+
+## Design reference
+
+There are 117 chassis, with 379 compatible combinations of chassis and power plant. Alongside road vehicles and drones you’ll find trailers, rail vehicles, boats, ships, submarines, sea sleds, hovercraft, aircraft and rocket craft. The catalog covers 226 modification rules. Page references are to *Rigger 3 Revised*. See the [coverage table][coverage] for a breakdown by topic.
+
+<details>
+<summary>Vehicle price, Street Index and Availability</summary>
+
+The Shop multiplies total Design Points by 100 and by the chassis markup, including any **Markup adjustment**. It then adds separate nuyen charges to get the base price. Street Index applies to the vehicle. Catalog equipment uses its own index, and the sheet gives installed retrofit parts a separate total.
+
+Choose an **Availability class** to calculate the target number and base acquisition time. Divide the base price by ¥20,000, round up and use 2 if the result is lower. Add the class modifier below. The result gives both the target number and the base time in days (p. 113).
+
+| Vehicle class | Availability modifier | Base Street Index |
+| --- | ---: | ---: |
+| Standard | 0 | 1 |
+| Luxury | +4 | 2 |
+| Security | +6 | 2 |
+| Military | +10 | 3 |
+
+The book gives a military Street Index of 3 or higher. The editor starts at 3. Radar-absorbent materials and factory-installed smart armor require at least Military class. Ablative armor requires at least Security class.
+
+With **Street Index override** blank, the Medical specialty adds 0.5 to the base index and NonCombat adds 1. Smart materials add 1. A fin drive already includes smart materials, so select only the fin drive. It adds 1 to Street Index and 4 to the Availability target number. Acquisition time stays the same (pp. 117–118).
+
+A number in **Street Index override** replaces the entire calculated vehicle index, including modifiers. This also applies to numbers in older JSON saves. If the GM assigns an index for a particular item, enter it on that item. A dash in the equipment or parts table leaves the affected street total pending until then. The sheet still shows list cost and capacity.
+
+The GM decides the final price and Availability when approving the design (pp. 113, 121).
+
+</details>
+
+<details>
+<summary>Engines, Handling and capacity upgrades</summary>
+
+In **Design upgrades…**, enter the number of steps you want (pp. 115–116). Each cargo step adds 0.2 CF. Each Load step adds 10 kg on most vehicles, including Hull-rated vessels, and 1 kg on Body 0 vehicles. Clear the corresponding cargo or load override before adding steps. Economy increases by 5% of the starting rating per step, up to the power plant’s maximum. The GM sets the limit on Signature improvements.
+
+If the chassis lists on-road and off-road Handling, you can improve them separately. A power plant with two operating speeds has separate upgrades, customization costs and limits for each. Turbocharging and the Speed bonus from drive-by-wire affect both operating speeds. On fixed-wing aircraft, Speed upgrades raise flight speed and leave stall speed alone.
+
+Hybrid engines and fin drives change the starting ratings before upgrades. Smart materials raise the maximum ratings (pp. 117–119). For a second power plant, choose **Auxiliary engine…**. The auxiliary has half its usual Speed and Acceleration. The editor uses the lower starting Load and the lower maximum Load of the two engines, then accounts for the auxiliary’s DP, space and installed weight (p. 116).
+
+To find the engine work on p. 125, open **Catalog mods…** and search for `engine customization`. Speed, Acceleration and Load each have a price for the first level and a rate for further levels. The reliability test on the sheet depends on whether the engine was customized at manufacture or as a retrofit. Nitrous oxide injectors have their own catalog entry.
+
+Turbocharging or superconductive drive costs 75% of the power plant’s DP per level. It raises Speed, the Speed limit and Acceleration while lowering Signature. The Economy penalty applies after the other design changes. With drive-by-wire, divide a total bonus of 10% among Speed, Acceleration and Load. The editor applies it last and rounds whole-number ratings down (pp. 126, 129).
+
+Suspension and control surface costs depend on the chassis. Tire choice affects how much Handling improves, and off-road suspension also changes Speed and Economy. With improved suspension or drive-by-wire, the editor assumes dual-purpose tires for Handling if you haven’t picked a type. To price tires, choose one type and enter the actual count. Enter the number of tires that get the runflat upgrade separately. Spares have their own cost and storage requirement (pp. 129–130, 154–155).
+
+A motorcycle sidecar adds cargo space. Its size determines the Handling penalty. Speed drops by 15 and Economy by 10% (pp. 154–155).
+
+</details>
+
+<details>
+<summary>Equipment, passengers and workspaces</summary>
+
+Open **Payload / equipment…**, then **Equipment catalog…**, to search 71 entries (pp. 90–101). Check the sale unit before entering a quantity. For ammunition sold in packs of ten, a quantity of 2 buys 20 rounds and adds the weight of two packs. Choose **Add to payload**, then **Apply**.
+
+Each entry shows the book’s price, weight, Availability and Legality where listed. Deck accessories and autosofts use the selected rating. The save file keeps the catalog ID and rating so the editor can look up the current figures when you recalculate. Cyberware and the unpriced system-control rig emulator (SCRE) are reference entries.
+
+For an autosoft in use, select **Installed / active**. The drone needs an interpretation system. Each active rating must be no higher than Pilot, and the sum can’t exceed twice Pilot. Activate one copy of each autosoft. For Performance Profile, enter the vehicle model.
+
+Factory equipment already counts toward prerequisites and mount assignments. Its cost and capacity use are included in the chassis. For an added fitting, check what the catalog has already charged before entering a manual cost or payload row. A drone rack, for example, has its own weight. The assembled drone goes in the payload. Rack sizes cover Body 0–3 aerial drones. Enter actual weights for crew and other carried items.
+
+Use **Workspaces…** to reserve space and load for a clinic, workshop or other activity. The 13 workspace types include places for patients and technicians, magical workspaces and space for vehicles or aircraft. Choose the occupant size, including **Dwarf only** or **Troll** where appropriate. Vehicle workspaces use Body to calculate space and the maximum weight for that Body on p. 62. For miscellaneous objects, enter the actual mass (pp. 119–120).
+
+For a clinic, count the patients and medtechs under either **Workspaces…** or the corresponding People Space entries. Using both doubles the allocation. Reserve room for workshop or facility equipment separately and enter its purchase price, including tools, as a manual cost. Partial amenities serve groups of up to 50 (pp. 119–120).
+
+Special machinery takes up the space you specify and requires a GM markup. If you’re fitting special storage, the machinery uses space while the designated storage volume remains available as cargo (pp. 118–120).
+
+When adding seats, enter only the new seats. Standard, reinforced, folding and ejection seats are available, as are medical clinics and Valkyrie modules. The two-point armor limit per bench doesn’t apply to bucket seats (pp. 151–155).
+
+A new mechanical arm starts with Strength equal to Body squared. Factory arms keep their printed Strength. An enhancement in **Catalog mods…** applies to every arm. To give each arm a different Strength, use the **Individual equipment** tab in **Payload / equipment…**. The editor checks the limit and charges cost and weight per arm (pp. 62, 151–152).
+
+Enter a crane’s lifting capacity or a winch’s pulling capacity in kilograms. Body or Hull Factor limits the capacity. A crane costs its lifting capacity divided by 50 in DP. It takes up 15 CF in total and uses 80 kg of Load per point of Body or Hull Factor. Generators are available for trailers, barges and rail cars (pp. 114, 150–155).
+
+</details>
+
+<details>
+<summary>Controls, sensors and electronics</summary>
+
+Rigger adaptation includes a datajack port. A remote-control interface requires sensors and gives the vehicle a base Pilot of 1. Enter the final rating you want for Pilot or Autonav. Motorbikes need gyro-stabilization for remote control or Autonav 2 and above. Other options include GridLink, adjusted or secondary controls, contingency maneuver controls, advanced passenger protection and removal of the manual controls (pp. 126–131).
+
+Robotic Pilot programming replaces drone Pilot programming. The final Pilot rating and Adaptation Pool govern the costs and limits for robotic reflexes, improved neural networks, fuzzy logic and multi-object manipulation (pp. 119–121).
+
+For sensors or standard sonar, enter the final rating. To replace a factory system, choose a higher rating. The new system costs its full DP and uses its full space and load. There’s no credit for the old one. Standard sonar is available on ships and submarines. Towed-array sonar has a separate rating (pp. 147–148).
+
+A magnetic-anomaly detector on a fixed-wing aircraft, rotorcraft or vectored-thrust aircraft requires a sensor system, as do over-the-horizon sensors on ships. Both use the final Sensor rating to calculate DP (p. 146). Proximity alerts also need sensors. For improved anti-theft security, enter a final rating from 3 to 10. The electric anti-theft system is a separate option (pp. 149–150).
+
+The electronics fittings on p. 146 reserve space for the device. For displays, enter total screen size in 20 cm units. For a radio or personal tactical communications unit, enter Flux before the electronics port bonus. For other devices, enter the unit count. Add the device’s purchase price and weight under **Payload / equipment…**. Leave **Unit CF** at zero if the fitting already accounts for the space. Price the port separately.
+
+Remote-control encryption and retransmission units use the rules on p. 147. **Retransmission power amplifier** sets the same Flux for each installed unit and rounds cargo down per amplifier. Generic power amplifiers have a separate entry. For different ratings, use **Individual equipment** and name the device each amplifier serves. This works for new designs and retrofits.
+
+ECM and ECCM range from 1 to 10. Electronic deception and electronic counter-deception (ED and ECD) range from 1 to 6. The catalog also includes BattleTac FDDM and IVIS receivers, ship CCSS integration, dipping sonar and spotlights (pp. 142–148).
+
+</details>
+
+<details>
+<summary>Armor, Signature and mounts</summary>
+
+Enter the additional points you want for vehicle armor, concealed armor or Bulwark. The sheet shows the resulting protection and Handling. Crash cages and roll bars are separate fittings. Other protection options include personal ballistic armor, smart armor and chameleon paint. Ablative armor is available only as a retrofit (pp. 131–134, 153).
+
+The sheet shows separate radar and infrared Signatures for radar-absorbent materials and thermal baffles. Active thermal masking uses 3 CF and 100 kg. Its level can’t exceed the total levels of engine customization, and the editor prices it as a multiple of the customization cost. The sheet shows Speed and Signature while masking is active, how long it lasts and what changes during the ten-minute venting period. Noisemaker dispensers are also available (pp. 134–135).
+
+Fixed mounts, pintles, rings, aircraft door-gun rings, turrets and launch controls draw on the vehicle’s hardpoints and firmpoints. Hull Factor takes the place of Body where the rules call for it. In the payload editor, assign mounted weapons or ordnance to a numbered mount. The editor checks the printed class and the mount’s Weapon Value or ordnance weight limit. Review naval hardpoint allocation separately (pp. 135–143).
+
+The sheet lists firing arcs and turret seating. Gear stowed inside a turret uses its internal CF once. Crewed and remote turrets have anti-aircraft and pop-up variants. A pop-up turret uses twice the cargo space and shows its stowed Signature. Mount conversions, smartlink integration, gyro-stabilization and uniform recoil adjustments are catalog choices. Use **Individual equipment** for different recoil settings by mount.
+
+Reserve ammunition bins in 0.2 CF blocks. Put the ammunition itself in the payload so its weight and price appear with the carried weapons. On naval designs, factory torpedo tubes keep the printed count. An unlisted loading method stays unspecified. New tubes offer manual loading or autoloading. Racks, naval control stations, internal missile storage and external mounts are separate entries. Two Kingfishers fit in one heavy missile slot or torpedo tube (pp. 91, 136–142).
+
+</details>
+
+<details>
+<summary>Air and water travel, seals and fuel</summary>
+
+An amphibious package gives a bike or car a separate surface-water Speed and Handling modifier. Level 1 requires wheels. For underwater operation, check the vehicle’s depth rating and propulsion. Ballast tanks control depth and require an engine water seal. **Design upgrades…** offers depth increases for eligible vehicles, including Hull-rated submarines (pp. 115–116, 149).
+
+Additional entry points are free up to the Body or Hull limit. Submarines and sealed cabins can have airlocks. Check the entry seals and the engine’s air supply for the intended depth. Cabin and engine seals, cabin overpressure, hovercraft water seals and life support are separate selections. Enter life support in blocks of ten person-hours (pp. 115–116, 132–133, 152).
+
+The sheet shows how ratings change when hydrofoils, ducted waterjets or nuclear-powered electromagnetic ducted drives are engaged. For a flight deck, enter its length in meters and select any catapult, arrestor wire or angled-deck option. Check the aircraft’s size and runway requirements against the deck length. Other design options include tailhooks, STOL/VSTOL profiles, Structural Agility and setup/breakdown capability (pp. 116–119).
+
+Aircraft floats affect Speed and Economy after upgrades. Drop tanks come in pairs, add fuel and use external mounting positions. The sheet shows performance with the tanks attached and after they’re jettisoned (pp. 149, 151–152).
+
+Fuel expansion uses the units and electrical load costs on p. 115. If the original tank and the added storage use different units, the sheet lists the two capacities separately. SunCell solar power is a separate option.
+
+</details>
+
+<details>
+<summary>Retrofit quotes and installed parts</summary>
+
+In **Retrofit quote…**, choose one of the compatible parts and enter its quantity or rating. The 165 retrofit entries use the customization tables on pp. 122–155. A quote shows list and street prices for the parts, Availability and how much capacity will remain. Percentage prices use the vehicle’s list price before Street Index. A part uses the vehicle’s index or Availability only when the book says to use it.
+
+If **Install** is disabled, the quote explains which requirement the design fails. A replacement rating must exceed the existing one, and the old equipment earns no credit toward the new part’s price or capacity. A missing Street Index still lets you install the part on the proposed design. If the GM supplies one, **GM Street Index override** saves it with the part.
+
+Choose **Install**, then save the design. To change a quantity, open **Installed retrofits…**. Set it to zero to remove the part. External cargo mounts have their own capacity and a loaded Handling modifier. Their size limit depends on rated internal cargo after design upgrades and permanent fittings. Loading supplies doesn’t change that limit.
+
+For each job, the quote and sheet cite the page that gives the required equipment, skill test and base time. The book gives no installation time for tires and includes torpedo storage in the time for installing the tubes. Successes on the Installation Test determine how long the work takes. Labor charges and a mechanic contact’s rates are settled during play.
+
+</details>
+
+<details>
+<summary>Component tables and worked examples</summary>
+
+The component catalog follows the tables on pp. 194–205. For example, the gasoline sports car has a 60 L tank in the table and a 40 L tank in the race-car example. The editor starts with 60 L.
+
+The battery entry for “Cars: All Others” on p. 195 gives starting Acceleration as 6 minus Body. On a heavy chassis that can be zero or negative. The editor keeps the printed value and flags it. Raise Acceleration or choose another power plant before using the vehicle for movement.
+
+Fuel units vary even across tables for the same engine type. Jet turbines use liters on p. 199 and bars on p. 200. Fuel cells use liters on p. 196, but the aircraft, hovercraft and submarine table on p. 197 uses Power Factors. Batteries and chemical rockets also use Power Factors. Methane is measured in bars and liquid fuel in liters.
+
+Sail, nuclear and unpowered entries omit fuel or Economy where the table does. **Unpowered** costs zero power plant DP and uses the chassis Load. Ship and submarine entries retain the listed Hull, Bulwark, paired speeds and sonar ratings. Dedicated People Space appears separately.
+
+The worked example for the Lockheed-Chenowth Light Strike Vehicle (pp. 111–113) comes to 169 DP, or ¥6,760 base and ¥13,520 on the street, with 5 CF and 45 kg remaining. The editor rejects the example’s ring and pintle together because they exceed the Body 2 chassis limit on p. 135. It also applies the Security modifier to Availability, which the example omits. The separate listing on p. 165 gives 4 CF and a price of ¥12,300. Those are the figures you’ll see in **Vehicle catalog…**.
+
+For the Brickyard Beauty, p. 114 gives ¥210,300 before tires and ¥900 for the tires. Those figures add up to ¥211,200, or ¥633,600 at Street Index 3. The calculator uses those amounts even though the book prints different totals.
+
+</details>
+
+## Run from source
+
+The Shop 2.0 is written in Visual Basic .NET. To open the desktop editor from source, install the .NET 10 SDK on Windows and run this command from the repository’s root folder.
 
 ```sh
 dotnet run --project src/TheShop.Desktop
 ```
 
-The [Windows desktop workflow](../../actions/workflows/windows.yml) publishes a self-contained Windows executable, runs the rules and native editor tests, builds the installer and tests installation, shortcut creation, installed startup, repair, saved-file preservation and uninstall. Main-branch and release-branch builds publish a versioned GitHub release containing the installer and a ZIP with instructions, the test report and a SHA-256 checksum. Existing versioned releases are retained. Non-draft pull requests upload a temporary `The-Shop-Windows-x64` development artifact. Release downloads do not consume GitHub Actions artifact storage. The workflow runs on source/installer pushes and pull requests and can also be started manually.
+<details>
+<summary>Calculate a saved design or look up catalog IDs</summary>
 
-## Apply design upgrades
-
-In the Windows editor, use **Design upgrades** to enter the number of steps. The calculator applies costs and limits from *Rigger 3 Revised*, pp. 115â€“116. Supported upgrades cover speed, acceleration, single or split Handling, cargo, load, Signature, and Economy. Economy steps add five percent of the starting rating each, up to the power plant maximum. Signature has a gamemaster-set limit. The dialog also supports p. 115 fuel expansion for compatible fuel units and depth enhancement on chassis with a depth rating, including Hull-rated submarines.
-
-Stock design JSON can contain the same selections. For example, `"Upgrades": {"OffRoadHandling": 1, "Acceleration": 2, "CargoSteps": 10, "LoadSteps": 3}` applies the functional upgrades from the Light Strike Vehicle example. Cargo steps add 0.2 CF each. Load steps add 10 kg, or 1 kg on Body 0 vehicles. Clear the corresponding manual capacity override before using automatic cargo or load steps. Existing designs without `Upgrades` still use their original entries.
-
-Hull-rated load upgrades are available in the same dialog, using the nonzero-size vehicle increment. Where a power plant lists two operating speeds, the editor prices functional and engine-customization increases to each rating separately. Turbocharging and the drive-by-wire Speed percentage apply to both operating ratings; their separate maxima remain enforced. Fuel expansion uses the tableâ€™s electrical load costs. Where an engine table uses bars or liters but the fuel enlargement table specifies another unit, the added storage and original capacity are reported separately. No conversion between incompatible printed units is assumed. Fixed-wing speed upgrades apply to flight speed and preserve stall speed.
-
-## Add catalog modifications
-
-Choose **Catalog modsâ€¦** in the editor. The catalog prices convertible tops, airlocks for submarines and vehicles with sealed cabins, crash cages, datajack ports, electronics ports, nitrous oxide injectors, rigger adaptation, spotlights, and three types of special tires. It uses the design costs and design capacity requirements from *Rigger 3 Revised*, pp. 116, 126, 128, 130, 132, 145â€“146, and 154â€“155. Payload entries hold the actual weights and purchase prices of carried equipment. The sheet identifies effects and decisions that are resolved during play. Use one tire type and enter the number of tires. Rigger adaptation already includes a datajack port.
-
-In stock design JSON, use `"CatalogModifications": [{"Id": "nitrous", "Quantity": 2}]` for a rating-2 injector. Catalog and manual entries are both included in the capacity and price totals. Keep each modification in only one of those lists.
-
-The protection and sensor entries add vehicle armor, concealed armor, Bulwark, sensor systems, standard sonar, towed-array sonar, and hovercraft water seals (*Rigger 3 Revised*, pp. 131â€“132, 147â€“148, 152). Enter additional points for armor and Bulwark. The editor reports final protection, Handling, and sensor ratings. Enter the final sensor rating. To replace factory sensors, choose a higher rating. The calculator charges the full design points, cargo and load listed for the new system and gives no credit for the original equipment. Standard sonar is available on ships and submarines. Enter the final rating and choose a higher rating when replacing factory sonar. The same full-cost convention applies. Towed-array sonar keeps its own rating.
-
-The electronics catalog includes the common equipment listed on p. 146, plus remote-control encryption and retransmission units on p. 147. For displays, enter the total screen size in 20 cm units. For radios and personal tactical communications units, enter total Flux before any electronics port bonus. For other attached equipment, enter the number of units. The p. 146 table supplies cargo requirements. Use **Payload / equipmentâ€¦** for the actual deviceâ€™s separate purchase price and weight. Leave its payload cargo at zero when the catalog entry already reserves its space. Price electronics ports separately.
-
-Magnetic-anomaly detectors are available on fixed-wing aircraft, rotor craft, and vectored-thrust aircraft. Over-the-horizon sensors are available on ships. Both require a sensor system and use the vehicleâ€™s final Sensor rating to calculate Design Points (*Rigger 3 Revised*, p. 146).
-
-Select **Retransmission power amplifier** to set Flux for the installed retransmission units. The catalog applies the same rating to each unit and rounds cargo down per amplifier (*Rigger 3 Revised*, p. 147). Generic power amplifiers have their own catalog entry. The **Individual equipment** tab supports different amplifier ratings and identifies the device each serves, with design and retrofit pricing.
-
-Amphibious operation packages add surface-water operation to bike and car chassis (*Rigger 3 Revised*, p. 149). Level 1 requires wheels. The editor and vehicle sheet list the water speed and Handling modifier separately from land ratings. The package describes surface-water performance. Assess underwater operating limits separately.
-
-The anti-theft catalog includes improved security at ratings 3â€“10, the electric system, and proximity alerts (*Rigger 3 Revised*, pp. 149â€“150). Enter the final security rating. Proximity alerts require either factory sensors or a sensor system selected in the current design.
-
-For a crane, enter its lifting capacity in kilograms. The catalog limits the rating by the vehicle's Body or Hull Factor, charges the rating divided by 50 in Design Points, and deducts 15 CF plus 80 kg per point of Body or Hull Factor (*Rigger 3 Revised*, pp. 114, 150â€“151).
-
-The equipment catalog includes winches, generators for trailers, barges and rail cars, medical clinics, Valkyrie modules, and added standard, reinforced, folding, and ejection seats (*Rigger 3 Revised*, pp. 151â€“155). Enter winch pulling capacity in kilograms and seat counts as additional seats. Existing seating and clinic People Space are determined separately.
-
-Aircraft floats apply their speed and economy adjustments after design upgrades. The drone rack entries are sized for Body 0â€“3 assembled aerial drones. Rack weight is charged at design time, and carried drone weight is payload. A mechanical arm starts at Body squared in Strength. An enhancement applies the selected increase to every installed arm (*Rigger 3 Revised*, pp. 62, 151â€“152). Use the **Individual equipment** tab for different enhancements on numbered arms. The builder applies the revised per-arm costs, weight and Strength limit.
-
-Cabin and engine seals, cabin over-pressurization, and life support are available as separate options. Enter life support in blocks of ten person-hours. Check that the design has a suitable sealed cabin and that its entry points, engine air supply, and depth limits suit the intended operation. Roll bars and SunCell solar power are also available (*Rigger 3 Revised*, pp. 126, 132â€“133).
-
-Control options include GridLink, adjusted and secondary controls, contingency maneuver controls, advanced passenger protection, motorbike gyro-stabilization, Autonav, remote-control interfaces, and advanced Pilot ratings (*Rigger 3 Revised*, pp. 126â€“131). Autonav and Pilot selections set final ratings. Remote-control interfaces require sensors and give a base Pilot of 1. Motorbikes require gyro-stabilization for remote control or Autonav 2 and above.
-
-Additional entry points are free within the Body or Hull limit. Ballast tanks require an engine water seal and provide depth control. Horizontal underwater propulsion and practical operating depth depend on the rest of the design (*Rigger 3 Revised*, pp. 115â€“116).
-
-Motorcycle sidecars add cargo and apply the sizeâ€™s Handling penalty, a 15-point Speed reduction, and a ten-percent Economy reduction. Enter a runflat upgrade separately for each tire that receives one (*Rigger 3 Revised*, pp. 154â€“155).
-
-Turbocharging and superconductive drive increase Speed and Acceleration, reduce Signature, and apply the Economy penalty after other design options. The catalog prices each level at 75 percent of the power plantâ€™s Design Points and enforces the increased Speed ceiling (*Rigger 3 Revised*, p. 126).
-
-The electronics catalog also covers ECM and ECCM ratings 1â€“10 and ED and ECD ratings 1â€“6. Radar-absorbent materials and thermal baffles report separate radar and infrared Signatures. Noisemaker dispensers, smart armor, and chameleon paint use the printed design specifications and compatibility rules (*Rigger 3 Revised*, pp. 134â€“135, 144â€“145, 153). Smart armor and radar-absorbent materials require the appropriate vehicle Availability class.
-
-Improved suspension, off-road suspension, and improved control surfaces use their chassis-based design costs. Ground suspension benefits account for the selected tire type. Off-road suspension applies the printed Speed and Economy multiplier (*Rigger 3 Revised*, pp. 129â€“130).
-
-Vehicles can select fixed mounts, pintles, rings, aircraft door-gun rings, crewed and remote turrets, and launch controls. Hull-rated installations use the bookâ€™s general Hull Factor substitution. These entries share the vehicleâ€™s hardpoint and firmpoint budget. The payload editor assigns weapons and ordnance to numbered mount instances and validates Weapon Value or ordnance weight limits. It accounts for carried weapon, ammunition and crew weight and purchase cost. The sheet reports firing arcs, turret storage/seating and operating modes. Gear placed within a turret uses its internal CF without charging the same cargo space twice. Autosoft interpretation, BattleTac FDDM and IVIS receivers, ship CCSS integration, dipping sonar, and mount smartlink integration are also available (*Rigger 3 Revised*, pp. 136â€“143).
-
-Active thermal masking uses the revised customization-cost multiplier, consumes 3 CF and 100 kg, and requires matching engine customization levels. The sheet shows active speed and Signature, operating duration and the ten-minute venting mode (*Rigger 3 Revised*, p. 134).
-
-Engine customization has separate Speed, Acceleration, and Load entries with the first-level and subsequent-level prices. The sheet states the bookâ€™s secret reliability test. Enter the GMâ€™s resulting permanent engine Stress in the editor after review; leaving it blank does not block the proposed design. Drive-by-wire requires a total ten-percent bonus allocation across Speed, Acceleration, and Load. It applies after other design changes and rounds whole-number ratings down. For suspension effects, a vehicle with improved suspension or drive-by-wire and no selected tire type uses the bookâ€™s assumed dual-purpose tires. Tire purchase prices still require the actual count (*Rigger 3 Revised*, pp. 125, 129, 155).
-
-Turret variants include anti-aircraft and pop-up configurations. Pop-up turrets use their stowed Signature and doubled cargo requirement. Torpedo tubes include a manual-loading or autoloading option. Torpedo racks, internal missile storage, external missile mounts, and naval weapon control stations are available separately. Account for carried ordnance weight and review naval hardpoint allocation separately (*Rigger 3 Revised*, pp. 137â€“141).
-
-Choose **Auxiliary engineâ€¦** to select an alternate engine from the chassisâ€™s compatible power plants. Its speed and acceleration ratings are half the normal ratings. The design uses the lower starting and maximum Load values of the two engines and charges the auxiliary engineâ€™s listed Design Points, space, and installation weight (*Rigger 3 Revised*, p. 116).
-
-Robot options include robotic-pilot programming, robotic reflexes, improved neural networks, fuzzy logic, and multi-object manipulation. Costs and limits use the final Pilot rating and Adaptation Pool. Robotic programming replaces drone-pilot programming. Amenities, workshop and facility equipment space, and reserved People Space have separate entries. Add tool and facility purchase prices as manual costs (*Rigger 3 Revised*, pp. 119â€“121).
-
-Design enhancements include hybrid engines, smart materials, fin drives, removed manual controls, setup/breakdown capability, special storage, Structural Agility, tailhooks, and STOL/VSTOL profiles. Hybrid engines and fin drives adjust starting ratings before functional upgrades. Smart materials raise maximum ratings. Smart materials automatically add 1 to the book Street Index. Fin drives apply the same +1 Street Index increase as smart materials. They add four to the Availability target number when an Availability class is selected; the acquisition time retains its ordinary value. Enter other GM-assigned chassis markup adjustments separately. Special storage entries charge supporting machinery space; the designated storage volume remains cargo space (*Rigger 3 Revised*, pp. 117â€“119).
-
-Hydrofoils, ducted waterjets, and nuclear-powered electromagnetic ducted drives show their engaged ratings as operating modes. Flight decks use a length in metres, with catapult/arrestor wire and angled-deck options. Check aircraft size, runway profile, and deck length for takeoff and landing (*Rigger 3 Revised*, pp. 116â€“119).
-
-Partial amenities serve groups of up to 50 people. Special machinery consumes its designated space and requires a gamemaster-set markup. Bench-seat armor is limited to two points per bench; the book does not impose that limit on bucket-seat armor. Spare tires have their own storage and purchase costs. Firearm mount conversions, uniform gunnery recoil adjusters, and weapon gyro-stabilization use their design specifications. Enter weapon weights and mixed recoil-adjustment configurations separately (*Rigger 3 Revised*, pp. 118, 120, 136â€“137, 142, 154â€“155).
-
-Ammunition bins use 0.2 CF blocks at design time. Payload rows account for carried ammunition weight. Aircraft drop tanks come in pairs, consume external mounting positions, increase fuel capacity, and apply mounted performance penalties. The exported sheet also shows the jettisoned operating mode (*Rigger 3 Revised*, pp. 136, 149).
-
-## Availability
-
-Select an Availability class in the editor to apply the p. 113 formula. The calculator rounds base price divided by Â¥20,000 up, applies a minimum of two, then adds the class modifier to the rating and lead time. This follows the written formula. The worked security vehicle example omits the modifier. With Street Index override blank, the editor uses the p. 113 base index: Standard 1, Luxury 2, Security 2, Military 3 (the start of the printed 3+ range). Medical specialty adds 0.5 and noncombat specialty adds 1. Smart materials add 1 (p. 118). A numeric override is a final Street Index and replaces these defaults. Existing saved numeric values remain final overrides. The printed military minimum is applied for radar materials and manufactured smart armor; ablative armor applies the printed security classification. Final approval and any final Street Index override belong to the gamemaster (pp. 113, 121).
-
-## Quote a retrofit
-
-Choose **Retrofit quoteâ€¦** to calculate list and street parts cost, Availability, and remaining capacity for one item on the current design. The retrofit catalog covers 165 entries, including engine and suspension work, controls, armor and ablative protection, Signature systems, electronic systems, mounts/turrets, naval installations and accessories. Parts cost, Availability, Street Index and customization space/weight use the printed specifications. Percentage prices use the vehicleâ€™s list price before Street Index. Quotes and sheets identify source pages and installation requirements. Choose **Install** to add the quoted equipment to the vehicle, then save the design. **Installed retrofitsâ€¦** changes quantities or removes entries with a zero quantity. Installed parts use customization capacity requirements and appear on the HTML sheet with a separate street parts total. Sensor, sonar, ECM, ECCM, ED, ECD, Autonav, Pilot, and anti-theft retrofits are also supported. Printed parts Street Index values are used automatically. When the book specifies the vehicleâ€™s own Street Index or Availability, the quote inherits those values. Invalid dependencies disable Install with an explanation. Where a table lists a dash, the equipment can still be added, saved and exported on a proposed vehicle for GM review. Its list cost, Availability, ratings and capacity remain calculated. The street parts total stays unresolved until a GM Street Index override is supplied; it is never shown as zero. An optional override is saved with the equipment. Replacement ratings must exceed the existing rating. Existing equipment receives no parts or capacity credit. External cargo mounts are available as retrofits and retain their own capacity. Their loaded Handling modifier appears as an operating mode. The capacity limit uses the manufactured vehicleâ€™s rated internal cargo, including design upgrades and permanent fittings; carried supplies do not change that rating. Installation base time, equipment and skill tests follow the printed specifications. Tires have no listed installation time; torpedo storage is included in the torpedo installation. Actual work time depends on Installation Test successes. Labor, mechanic contact rates and the secret engine reliability test are resolved during play.
-
-## Import a legacy vehicle
-
-To bring a `Shop v1.40` save into the editor, select **Import .shpâ€¦**. The editor suggests the revised chassis and compatible power plant when both names match uniquely. For other saves it uses the editorâ€™s current selection. Review the source record before starting the new design. Original options and markups stay in **Legacy reference** and are saved with the new design. The importer accounts for all 128 standard option names in the supplied Rigger 2 archive. Supported choices map to revised rules; obsolete entries are removed from the active design. It converts old units, zero-level switches, sensor increases, control allocations, turret variants, seats, arms and mount-specific recoil adjusters. Revised costs and limits replace the old formulas. Dependencies are processed together, independent of save order. Invalid groups are reported while independent valid groups still convert. Old patient-count medical gear and drone rack space lack the clinic rating or carried drone Body required by the revised rules and stay in the source reference with an explanation. Amplifiers and tires use the active revised catalog. Mixed arm enhancements and recoil settings use the same current equipment calculators as new designs. The obsolete aggregate engine budget is discarded. Convertible tops map to the revised p. 150 option, including its zero manufacture cost, retrofit price and roll-bar requirement for a ring mount. Homebrew and unknown entries are removed from the active design and reported as removed. Their source records remain only as import history. Luxury and medical/noncombat classifications use revised pricing; old unusual/special price modifiers are retained only as reference. The notes are saved and included on the exported sheet.
-
-For command-line extraction:
-
-With the .NET 10 SDK installed, run:
-
-```sh
-dotnet run --project src/TheShop.Import -- path/to/vehicle.shp
-```
-
-The importer accepts the `Shop v1.40` save header emitted by the original source archive. It writes JSON containing the vehicle name, chassis, engine, seating, entry points, markups, and modifications. Chassis, engine, and modification entries retain their source book names. The JSON identifies the input as Rigger 2 data for later conversion. Older save headers are reported as unsupported.
-
-## Select catalog components
-
-```sh
-dotnet run --project src/TheShop.Design -- --catalog
-dotnet run --project src/TheShop.Design -- --stock path/to/stock.json
-```
-
-A minimal stock design file looks like this:
+The command-line calculator reads the same stock design JSON that the editor saves. To try it, save the following as `stock.json` in the repository’s root folder.
 
 ```json
 {
@@ -137,17 +219,30 @@ A minimal stock design file looks like this:
 }
 ```
 
-The catalog lists compatible power plants under each chassis along with their starting values and limits. The calculator looks up component Design Points, chassis markup, and starting cargo and load. You can supply `CargoCapacity` and `LoadCapacityKg` within the catalog limits. Enter the costs of any capacity upgrades in `Additions`. Use the manual design format below for designs that change those limits or use components outside the starter catalog.
-
-The catalog uses the printed component tables in *Rigger 3 Revised*, pp. 194â€“205. The p. 195 battery entry for Cars: All Others applies to the remaining car chassis as well. Its literal starting Acceleration formula, 6 âˆ’ Body, can yield a nonpositive template rating on heavy chassis. Those entries retain the printed result and a source note; select Acceleration improvements or another engine before using the design for movement. Ship and submarine entries preserve Hull and Bulwark where the book uses those ratings, along with paired speeds and sonar data. Jet-turbine entries use the units printed on their source page. Page 199 uses liters and p. 200 uses bars. Aircraft with paired speed ratings retain their stall and flight speeds separately. Battery entries use Power Factors, methane uses bars, and liquid fuel uses liters. The aircraft, hovercraft, and submarine fuel-cell table on p. 197 labels capacity in Power Factors. Earlier fuel-cell entries follow the p. 196 table, which labels capacity in liters. Sail, nuclear, and unpowered entries omit fuel and economy where the tables give no ratings. Unpowered chassis use an Unpowered selection that carries the chassis load rating and costs zero power plant Design Points. Chemical rockets report capacity in Power Factors. Dedicated People Space is listed separately where specified. The gasoline sports car has 60 L in the table, while the worked race-car example lists 40 L.
-
-## Calculate a stock vehicle design from manual inputs
-
 ```sh
-dotnet run --project src/TheShop.Design -- path/to/design.json
+dotnet run --project src/TheShop.Design -- --stock stock.json
 ```
 
-The calculator takes Rigger 3 Revised values entered in a JSON file. Enter cargo and load capacity after any capacity upgrades and before subtracting the space and weight used by additions. Include the Design Point costs of those upgrades in the additions. For this manual-input format, Street Index is the final value to apply. Stock catalog designs can omit it to use the printed class and specialty defaults.
+Look under `Totals` in the JSON output. The base price is ¥10,500, with 18 CF and 1,000 kg remaining. To repeat the cargo upgrade from the editor, add a comma after `"StreetIndex": 1` and add `"Upgrades": {"CargoSteps": 5}` on the next line. Run the same command again.
+
+To let the calculator apply the class and specialty defaults, omit `StreetIndex`. The catalog lists each chassis ID, compatible power plant IDs and their starting values and limits. These commands print the component, equipment and published vehicle catalogs as JSON.
+
+```sh
+dotnet run --project src/TheShop.Design -- --catalog
+dotnet run --project src/TheShop.Design -- --equipment
+dotnet run --project src/TheShop.Design -- --vehicles
+```
+
+Use `CatalogModifications` for catalog options. For example, `"CatalogModifications": [{"Id": "nitrous", "Quantity": 2}]` selects a rating 2 injector on a compatible engine. The functional upgrades in the Light Strike Vehicle example are `"Upgrades": {"OffRoadHandling": 1, "Acceleration": 2, "CargoSteps": 10, "LoadSteps": 3}`.
+
+If you set `CargoCapacity` or `LoadCapacityKg` by hand, stay within the catalog limits and enter the upgrade cost in `Additions`. A catalog modification or automatic upgrade already includes its cost. Putting it in `Additions` as well charges you twice. Older stock files can omit `Upgrades`.
+
+</details>
+
+<details>
+<summary>Calculate a design with your own component values</summary>
+
+Use the manual format when a component or its limits fall outside the catalog. Save this example as `design.json` and run the calculator without `--stock`.
 
 ```json
 {
@@ -158,32 +253,75 @@ The calculator takes Rigger 3 Revised values entered in a JSON file. Enter cargo
   "LoadCapacityKg": 70,
   "StreetIndex": 2,
   "Additions": [
-    { "Name": "Example mount", "DesignPoints": 10, "CargoConsumed": 1, "LoadConsumedKg": 25 }
+    {
+      "Name": "Example mount",
+      "DesignPoints": 10,
+      "CargoConsumed": 1,
+      "LoadConsumedKg": 25
+    }
   ]
 }
 ```
 
-`MarkupAdjustment` is optional and is added to the chassis markup. Use `DirectCostNuyen` on an addition only where the rules specify a separate nuyen charge. The calculator multiplies total Design Points by the effective markup and 100, adds any separate nuyen costs, and applies Street Index to produce the street price. The tool checks remaining cargo and load. Component compatibility, upgrade limits, and Availability still require manual review. Legacy importer output uses a separate format.
+```sh
+dotnet run --project src/TheShop.Design -- design.json
+```
 
-The Lockheed-Chenowth Light Strike Vehicle example reproduces the book's 169 Design Points, Â¥6,760 base price, Â¥13,520 street price, 5 CF and 45 kg remaining. For the Brickyard Beauty, the book gives Â¥210,300 before tires and Â¥900 for tires. The calculator gives Â¥211,200 base and Â¥633,600 at Street Index 3 from those inputs. The printed totals on p. 114 differ. See *Rigger 3 Revised*, pp. 111â€“114.
+The design totals 70 DP. With a markup of 0.4, that comes to ¥2,800 at base price or ¥5,600 at Street Index 2. The mount leaves 5 CF and 45 kg available.
 
-## Original program
+Enter cargo and load after capacity upgrades but before subtracting what the additions use. Include the DP for those upgrades in `Additions`. Use `DirectCostNuyen` on an addition only for a separate nuyen charge. The optional `MarkupAdjustment` adds to `ChassisMarkup`. In this format, `StreetIndex` is required and applies to the full base price.
 
-James Ojaste created The Shop. His site hosts the original Visual Basic source and credits David Taylor for entering most of the chassis and engine data and Nullsheen for arranging the later VB6 migration. 
+The calculator checks space and weight. You’ll need to check component compatibility and upgrade limits yourself and work out Availability.
 
-- [ShopWindows10.zip](legacy/ShopWindows10.zip) contains the Windows installer for the VB6 build. Its setup manifest identifies `Shop6.exe`, the VB6 runtime, and the Rigger 2 data files.
-- [Shop142s.zip](legacy/Shop142s.zip) is the original source download. Use `Shop.vbp` for the project structure, `Evaluate.bas` for calculations, and `FileOps.bas` for file formats and HTML output.
+</details>
 
-The archives are preserved as supplied. The source archive contains no license file.
+<details>
+<summary>Read the original data in a .shp file</summary>
 
-## Export a vehicle sheet
+Replace the example path with the path to your save file.
 
-Enter a vehicle name and choose **Export HTMLâ€¦**. Open the exported file in a browser to print it or use the browserâ€™s Save as PDF option. The sheet includes calculated ratings, capacity, price, Availability, payload and weapon assignments, individual equipment settings, turret space and arcs, retrofit prices and installation references, operating modes and any imported legacy reference.
+```sh
+dotnet run --project src/TheShop.Import -- "path/to/vehicle.shp"
+```
 
-## Verification
+The command prints the original `Shop v1.40` record as JSON, including the vehicle name, chassis, engine, seating, entry points, markups and modifications. It keeps the source book names and identifies the records as *Rigger 2* data. To produce a stock design the calculator can use, import the `.shp` file in the desktop editor and save it there.
 
-The catalog contains 226 modification rules, 165 retrofit entries, 71 equipment entries, 192 published vehicle rows, 13 workspace types, 117 chassis and 379 compatible chassis/power plant combinations. The independent rules audit checks every electronics rating and turret variant against transcribed printed values, targeted dependency and pricing regressions, and calculation/JSON round trips for all stock combinations. The stock and quote sweeps check execution and consistency; they are not numerical proof of every formula. Windows tests exercise the editor, invalid numeric edits, missing quote prerequisites, overwrite/reopen, conversion and HTML export. Installer tests run after the source checks and verify the actual packaged application on native Windows. The package test repairs a missing program library and checks that reinstalling and uninstalling preserve saved vehicle files. Historical-version upgrades and every Windows release are not covered by this automated run.
+</details>
 
-[Rigger 3 Revised coverage](docs/RIGGER_3_REVISED_COVERAGE.md) records the implementation scope and source references. GM approval and actual player choices remain part of the vehicle sheet workflow. Missing specifications for a revised replacement are identified as source-data gaps. Obsolete rules never remain as active or manual fallback options.
+<details>
+<summary>Tests and Windows releases</summary>
 
-[11 November audit](docs/AUDIT_2026-11-11.md) records the corrections and the scope of the numerical and desktop checks.
+Run the rules audit from the repository’s root folder.
+
+```sh
+dotnet run --project tests/TheShop.Rules.Audit -c Release
+```
+
+The audit compares electronics ratings and turret variants with values transcribed from the book. It checks selected prices and prerequisites, calculates all 379 stock combinations and saves and reloads them as JSON. The stock and retrofit checks can catch inconsistent results. They don’t independently verify every formula or combination.
+
+The [Windows build][workflow] checks how the editor handles invalid input and missing retrofit prerequisites. It also tests overwriting and reopening a save, importing an old vehicle and exporting a sheet. Once Setup is built, the tests install the program on Windows and check its shortcuts and six-second splash screen. They remove a program library to test repair, then check that saved designs survive reinstallation and removal. The tests don’t cover every Windows release or upgrades from earlier versions of The Shop.
+
+The workflow runs when relevant files change on `main` or in a pull request. You can also start it manually. A build on `main` or a pull request from a `release/` branch can publish a new version. If the version already exists, the normal build leaves its downloads in place. Other non-draft pull requests keep a test package named `The-Shop-2.0-Windows-x64` for one day. [GitHub Releases][releases] stores the public downloads separately.
+
+The [November 11 audit][audit], [November 29 catalog audit][catalog-audit] and [follow-up checks][follow-up] record what was tested and what changed.
+
+</details>
+
+## Original program and source archives
+
+James Ojaste credited David Taylor with entering most of the original chassis and engine data. Nullsheen arranged the later move to Visual Basic 6.
+
+[Shop142s.zip][vb-source] contains the original source. Open `Shop.vbp` for the project, `Evaluate.bas` for the calculations or `FileOps.bas` for the save format and HTML export. [ShopWindows10.zip][vb-installer] contains the old VB6 installer, including `Shop6.exe`, the runtime and the *Rigger 2* data files. Both archives are preserved as supplied. The source archive contains no license file.
+
+[installer]: https://github.com/RHabenicht/The-Shop-2.0/releases/download/v2.0.0/The-Shop-2.0-Setup-x64.exe
+[mirror]: https://sourceforge.net/projects/the-shop-nightlife/files/v2.0.0/The-Shop-2.0-Setup-x64.exe/download
+[zip]: https://github.com/RHabenicht/The-Shop-2.0/releases/download/v2.0.0/The-Shop-2.0.0-Windows-x64-Installer.zip
+[install-notes]: https://github.com/RHabenicht/The-Shop-2.0/blob/main/installer/INSTALL.txt
+[coverage]: https://github.com/RHabenicht/The-Shop-2.0/blob/main/docs/RIGGER_3_REVISED_COVERAGE.md
+[workflow]: https://github.com/RHabenicht/The-Shop-2.0/actions/workflows/windows.yml
+[releases]: https://github.com/RHabenicht/The-Shop-2.0/releases
+[audit]: https://github.com/RHabenicht/The-Shop-2.0/blob/main/docs/AUDIT_2026-11-11.md
+[catalog-audit]: https://github.com/RHabenicht/The-Shop-2.0/blob/main/docs/AUDIT_2026-11-29.md
+[follow-up]: https://github.com/RHabenicht/The-Shop-2.0/blob/main/docs/AUDIT_2026-11-30_CONTINUATION.md
+[vb-source]: https://github.com/RHabenicht/The-Shop-2.0/blob/main/legacy/Shop142s.zip
+[vb-installer]: https://github.com/RHabenicht/The-Shop-2.0/blob/main/legacy/ShopWindows10.zip
